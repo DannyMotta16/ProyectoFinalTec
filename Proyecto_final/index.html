@@ -1,0 +1,500 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karasu Sports</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="carrito.css">
+  <style>
+    /* ── Nav-right ── */
+    .nav-right { display:flex;align-items:center;gap:12px; }
+    .search-wrap { display:flex;align-items:center;background:#f2f2f2;border-radius:30px;padding:8px 16px;gap:8px;transition:background .2s;cursor:pointer; }
+    .search-wrap:focus-within { background:#e8e8e8;box-shadow:0 0 0 2px #111; }
+    .search-wrap input { border:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;width:140px;outline:none;cursor:pointer; }
+    .search-wrap input::placeholder { color:#999; }
+    .search-wrap i { color:#666;font-size:14px; }
+    .btn-login { display:flex;align-items:center;gap:7px;padding:9px 20px;background:#111;color:white;border:none;border-radius:30px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,transform .15s;white-space:nowrap; }
+    .btn-login:hover { background:#333;transform:scale(1.04); }
+    /* ── Modales Auth ── */
+    .auth-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:white;border-radius:20px;width:100%;max-width:440px;padding:40px 36px;font-family:'Montserrat',sans-serif;transform:translateY(24px);transition:transform .3s;position:relative; }
+    .auth-overlay.open .auth-modal { transform:translateY(0); }
+    .auth-close { position:absolute;top:18px;right:22px;background:none;border:none;font-size:24px;cursor:pointer;color:#888;transition:color .2s; }
+    .auth-close:hover { color:#111; }
+    .auth-tabs { display:flex;border-bottom:2px solid #eee;margin-bottom:28px; }
+    .auth-tab { flex:1;padding:12px;background:none;border:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#aaa;cursor:pointer;position:relative;transition:color .2s;letter-spacing:.5px; }
+    .auth-tab::after { content:'';position:absolute;bottom:-2px;left:0;width:100%;height:2px;background:#111;transform:scaleX(0);transition:transform .3s ease; }
+    .auth-tab.active { color:#111; }
+    .auth-tab.active::after { transform:scaleX(1); }
+    .auth-form { display:none; }
+    .auth-form.active { display:block; }
+    .auth-form .form-group { margin-bottom:16px;display:flex;flex-direction:column;gap:6px; }
+    .auth-form label { font-size:12px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.5px; }
+    .auth-form input { padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;outline:none;background:#fafafa;transition:border-color .2s; }
+    .auth-form input:focus { border-color:#111;background:white; }
+    .btn-auth { width:100%;padding:14px;background:#111;color:white;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;margin-top:8px;transition:background .25s; }
+    .btn-auth:hover { background:#333; }
+    .auth-footer-text { text-align:center;font-size:12px;color:#aaa;margin-top:16px; }
+    .auth-footer-text a { color:#111;font-weight:600;cursor:pointer; }
+    /* ── Buscador overlay ── */
+    .search-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:19000;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .search-overlay.open { opacity:1;pointer-events:all; }
+    .search-box { background:white;border-radius:16px;width:100%;max-width:600px;padding:20px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+    .search-box input { flex:1;border:none;outline:none;font-family:'Montserrat',sans-serif;font-size:18px;color:#111; }
+    .search-box input::placeholder { color:#bbb; }
+    .search-box i { font-size:20px;color:#999; }
+    .search-close-btn { background:none;border:none;font-size:22px;color:#bbb;cursor:pointer;transition:color .2s;padding:0 4px; }
+    .search-close-btn:hover { color:#111; }
+    .search-results { background:white;border-radius:0 0 16px 16px;width:100%;max-width:600px;margin-top:-8px;overflow:hidden;display:none; }
+    .search-results.visible { display:block; }
+    .search-result-item { padding:14px 24px;font-size:14px;color:#333;cursor:pointer;border-top:1px solid #f0f0f0;transition:background .15s;display:flex;align-items:center;gap:10px; }
+    .search-result-item:hover { background:#f8f8f8; }
+    .search-result-item i { color:#bbb;font-size:13px; }
+    .auth-msg { padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px; }
+    .auth-msg.success { background:#e6f9ee;color:#1a7a3f;border:1px solid #a3e3bc; }
+    .auth-msg.error { background:#fdecea;color:#c0392b;border:1px solid #f5c0bc; }
+    .btn-auth.loading { opacity:.7;pointer-events:none; }
+    .search-no-results { padding:18px 24px;font-size:14px;color:#aaa; }
+  </style>
+</head>
+<body>
+
+ 
+  <div class="top-bar">
+    Envíos gratis en compras mayores a $500.000
+  </div>
+
+  <header class="navbar">
+    <div class="logo">
+       <a href="index.html">
+         <img src="img/logo.png" alt="Logo">
+       </a>
+    </div>
+
+    <nav class="nav-left">
+      <a href="basquetbol.html">Basquetbol</a>
+      <a href="voley.html">Vóley</a>
+      <a href="futbol.html">Fútbol</a>
+    </nav>
+
+    
+
+    <div class="nav-right">
+      <div class="search-wrap" onclick="openSearch()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar productos..." readonly>
+      </div>
+      <button class="btn-login" onclick="openAuth('login')">
+        <i class="fa-solid fa-user"></i> Ingresar
+      </button>
+    </div>
+
+  </header>
+
+  <!-- ── Modal Buscador ── -->
+  <div class="search-overlay" id="searchOverlay" onclick="closeSearchOnBg(event)">
+    <div style="width:100%;max-width:600px;padding:0 20px;">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar productos, deportes…" oninput="runSearch(this.value)" onkeydown="if(event.key==='Escape')closeSearch()">
+        <button class="search-close-btn" onclick="closeSearch()">x</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Auth / Registro -->
+  <div class="auth-overlay" id="authOverlay" onclick="closeAuthOnBg(event)">
+    <div class="auth-modal">
+      <button class="auth-close" onclick="closeAuth()">x</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Iniciar sesion</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Registrarse</button>
+      </div>
+      <div class="auth-form active" id="form-login">
+        <div id="login-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="login-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="login-pass" type="password" placeholder="Tu contrasena"></div>
+        <button class="btn-auth" id="btn-login-submit" onclick="handleLogin()">Iniciar sesion</button>
+        <p class="auth-footer-text">No tienes cuenta? <a onclick="switchAuth('register')">Registrate aqui</a></p>
+      </div>
+      <div class="auth-form" id="form-register">
+        <div id="register-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Nombre completo</label><input id="reg-name" type="text" placeholder="Tu nombre"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="reg-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="reg-pass" type="password" placeholder="Minimo 6 caracteres"></div>
+        <button class="btn-auth" id="btn-register-submit" onclick="handleRegister()">Crear cuenta</button>
+        <p class="auth-footer-text">Ya tienes cuenta? <a onclick="switchAuth('login')">Inicia sesion</a></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="hero">
+
+    <div class="hero-overlay"></div>
+
+    <div class="hero-slider">
+      <img src="img/voley.png">
+      <img src="img/futbol1.png">
+      <img src="img/basquetbol.avif">
+   </div>
+
+    <div class="hero-content">
+      <p class="subtitle">NUEVA COLECCIÓN</p>
+
+      <h1>
+        Vive el<br>
+        deporte
+      </h1>
+
+      <p class="description">
+        Accesorios y equipamiento para Basketball, Vóley y Fútbol.
+      </p>
+
+      <a href="#productos-destacados"><button>Ver colección</button></a>
+    </div>
+
+  </section>
+
+  <!-- los deportes que hay -->
+  <section class="categories">
+
+    <div class="card">
+      <a href="basquetbol.html">
+        <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=1000&auto=format&fit=crop" alt="">
+      <div class="card-content">
+        <h2>Basquetbol</h2>
+      </div>
+      </a>
+    </div>
+
+    <div class="card">
+      <a href="voley.html">
+        <img src="https://images.unsplash.com/photo-1592656094267-764a45160876?q=80&w=1000&auto=format&fit=crop">
+      <div class="card-content">
+        <h2>Vóley</h2>
+      </div>
+      </a>
+    </div>
+
+    <div class="card">
+      <a href="futbol.html">
+      <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=1000&auto=format&fit=crop" alt="">
+      <div class="card-content">
+        <h2>Fútbol</h2>
+      </div>
+      </a>
+    </div>
+
+  </section>
+
+  <!-- productos-->
+  <section class="productos" id="productos-destacados">
+
+  <h2>Productos Destacados</h2>
+
+  <div class="carousel-container">
+
+    <button class="arrow left" onclick="prevSlide()">❮</button>
+
+    
+    <div class="carousel" id="carousel">
+
+      <div class="producto-grid" id="productGrid">
+
+        
+        <div class="producto-card">
+          <a href="voley.html">
+          <img src="img_voley/balon/mikasa_profesional.webp" alt="">
+          <h3>Balón Profesional Mikasa</h3>
+          <p>$420.000</p>
+          </a>
+        </div>
+      
+
+        
+       
+        <div class="producto-card">
+          <a href="voley.html">
+          <img src="img_voley/calzados/tenis asics.jpg" alt="">
+          <h3>Asics gel rocket 12</h3>
+          <p>$320.000</p>
+          </a>
+        </div>
+
+        
+        <div class="producto-card">
+          <a href="futbol.html">
+          <img src="img_futbol/accesorios/guantes_miyagi.webp" alt="">
+          <h3>Guantes profesional Miyagi</h3>
+          <p>$80.000</p>
+          </a>
+        </div>
+
+        
+        <div class="producto-card">
+          <a href="voley.html">
+          <img src="img_voley/accesorios/mangas.webp" alt="">
+          <h3>Mangas protectoras voleibol unisex</h3>
+          <p>$90.000</p>
+          </a>
+        </div>
+
+        
+        <div class="producto-card">
+          <a href="futbol.html">
+          <img src="img_futbol/uniforme/bayern.webp" alt="">
+          <h3>Camiseta Bayern Munich</h3>
+          <p>$190.000</p>
+          </a>
+        </div>
+
+        
+        <div class="producto-card">
+          <a href="basquetbol.html">
+          <img src="img/Tablero_-_Aro_de_Basquetbol_T200__28269.png" alt="">
+          <h3>Tablero Basquetbol</h3>
+          <p>$140.000</p>
+          </a>
+        </div>
+
+      
+        <div class="producto-card">
+          <a href="voley.html">
+          <img src="img_voley/calzados/asics novablast.webp" alt="">
+          <h3>Asics Novablast 5tr masculino</h3>
+          <p>$750.000</p>
+          </a>
+        </div>
+
+      
+        <div class="producto-card">
+          <a href="voley.html">
+          <img src="img_voley/accesorios/rodilleras_mizuno.webp" alt="">
+          <h3>Rodilleras mizuno en gel </h3>
+          <p>$110.000</p>
+          </a>
+        </div>
+
+        
+        <div class="producto-card">
+          <a href="futbol.html">
+          <img src="img_futbol/Guayos/guayosf50.webp" alt="">
+          <h3>Guayos Adidas F50</h3>
+          <p>$260.000</p>
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+
+   
+    <button class="arrow right" onclick="nextSlide()">❯</button>
+
+  </div>
+
+</section>
+
+  <!-- FOOTER -->
+  <footer>
+   <footer class="footer">
+
+  <div class="container">
+
+    <div class="row">
+
+      
+      <div class="columna columna-33 footer-logo">
+        <img src="img/logo.png" class="logo-footer" alt="Logo">
+        <p>Tu tienda de ropa y artículos deportivos. Basketball, fútbol y vóley en un solo lugar.</p>
+      </div>
+
+   
+      <div class="columna columna-33">
+        <h3>Contacto</h3>
+        <p>Neiva - Colombia</p>
+        <p>+57 311 513 5227</p>
+        <p>Atención: Lunes a Sábado</p>
+      </div>
+
+      <div class="columna columna-33">
+        <h3>Síguenos</h3>
+        <ul class="socials">
+          <li>
+            <a href="https://www.facebook.com/share/1GM6qEEEpy/" target="_blank" class="social-icon facebook">
+              <i class="fa-brands fa-facebook-f"></i>
+            </a>
+          </li>
+
+          <li>
+            <a href="https://www.instagram.com/dani_motta675?igsh=MWtmeDY2MTkybjNldA==" target="_blank" class="social-icon instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="barra-footer">
+    © 2026 Karasu Sports - Todos los derechos reservados
+  </div>
+
+</footer>
+</footer>
+<script>
+    /* ── Catálogo de búsqueda ── */
+    const catalog = [
+      { name: 'Balón Adidas Champions League', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Balón Nike Premier League Flight', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Adidas F50', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Nike Mercurial Vapor', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Bayern Munich 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Selección Colombia 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guantes Portero Miyagi Pro', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Espinilleras Adidas Tiro Club', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Balón Oficial NBA Spalding', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Entrenamiento Molten', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Chicago Bulls', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Los Angeles Lakers', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Tablero de Basquetbol T200', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Mikasa V200W - Vóley de Piso', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Asics Gel Rocket 12', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Rodilleras Mizuno en Gel', url: 'voley.html', sport: 'Vóley' },
+    ];
+    function openSearch() { document.getElementById('searchOverlay').classList.add('open'); setTimeout(()=>document.getElementById('searchInput').focus(),100); document.body.style.overflow='hidden'; }
+    function closeSearch() { document.getElementById('searchOverlay').classList.remove('open'); document.getElementById('searchInput').value=''; document.getElementById('searchResults').classList.remove('visible'); document.body.style.overflow=''; }
+    function closeSearchOnBg(e) { if(e.target===document.getElementById('searchOverlay'))closeSearch(); }
+    function runSearch(q) {
+      const el=document.getElementById('searchResults');
+      if(!q.trim()){el.classList.remove('visible');return;}
+      const found=catalog.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+      if(found.length===0){ el.innerHTML=`<p class="search-no-results">No se encontraron productos para "<b>${q}</b>"</p>`; }
+      else { el.innerHTML=found.map(p=>`<div class="search-result-item" onclick="window.location='${p.url}'"><i class="fa-solid fa-tag"></i><span>${p.name}</span><span style="margin-left:auto;font-size:11px;color:#bbb;text-transform:uppercase;">${p.sport}</span></div>`).join(''); }
+      el.classList.add('visible');
+    }
+    function openAuth(tab){ switchAuth(tab); document.getElementById('authOverlay').classList.add('open'); document.body.style.overflow='hidden'; }
+    function closeAuth(){ document.getElementById('authOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    function closeAuthOnBg(e){ if(e.target===document.getElementById('authOverlay'))closeAuth(); }
+    function switchAuth(tab){ document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active')); document.getElementById('tab-'+tab).classList.add('active'); document.getElementById('form-'+tab).classList.add('active'); }
+    /* Auth simulada */
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'auth-msg ' + type;
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+    function hideMsg(id) { const el = document.getElementById(id); if(el) el.style.display='none'; }
+
+    function updateNavBtn() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      const btn = document.querySelector('.btn-login');
+      if (!btn) return;
+      if (user) {
+        const first = user.name.split(' ')[0];
+        btn.innerHTML = '<i class="fa-solid fa-user-check"></i> ' + first + ' <span style="font-weight:400;opacity:.7;font-size:11px;">v</span>';
+        btn.onclick = openUserMenu;
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-user"></i> Ingresar';
+        btn.onclick = function(){ openAuth('login'); };
+      }
+    }
+
+    function openUserMenu() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      if (!user) return;
+      const existing = document.getElementById('user-menu');
+      if (existing) { existing.remove(); return; }
+      const menu = document.createElement('div');
+      menu.id = 'user-menu';
+      menu.style.cssText = 'position:fixed;top:72px;right:24px;background:white;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.15);padding:8px 0;min-width:200px;z-index:18000;font-family:Montserrat,sans-serif;';
+      menu.innerHTML = '<div style="padding:14px 20px;border-bottom:1px solid #f0f0f0;"><div style="font-size:13px;font-weight:700;color:#111;">' + user.name + '</div><div style="font-size:11px;color:#aaa;margin-top:2px;">' + user.email + '</div></div>'
+        + '<div onclick="closeUserMenuAndGoProfile()" style="padding:12px 20px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#f8f8f8\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-box" style="color:#aaa;width:16px;"></i> Mis pedidos</div>'
+        + '<div onclick="handleLogout()" style="padding:12px 20px;font-size:13px;color:#e74c3c;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#fff5f5\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-right-from-bracket" style="width:16px;"></i> Cerrar sesion</div>';
+      document.body.appendChild(menu);
+      setTimeout(function(){ document.addEventListener('click', closeMenuOutside); }, 10);
+    }
+    function closeMenuOutside(e) {
+      const menu = document.getElementById('user-menu');
+      if (menu && !menu.contains(e.target) && !document.querySelector('.btn-login').contains(e.target)) {
+        menu.remove(); document.removeEventListener('click', closeMenuOutside);
+      }
+    }
+    function closeUserMenuAndGoProfile() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      showToast('Seccion "Mis pedidos" proximamente disponible');
+    }
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:14px 24px;border-radius:30px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:opacity .4s;white-space:nowrap;';
+      t.textContent = msg; document.body.appendChild(t);
+      setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 400); }, 2800);
+    }
+
+    function handleLogin() {
+      hideMsg('login-msg');
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      if (!email || !pass) { showMsg('login-msg','error','Por favor completa todos los campos.'); return; }
+      const btn = document.getElementById('btn-login-submit');
+      btn.classList.add('loading'); btn.textContent = 'Verificando...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Iniciar sesion';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        const found = users.find(function(u){ return u.email === email && u.pass === pass; });
+        if (found) {
+          localStorage.setItem('ks_user', JSON.stringify({ name: found.name, email: found.email }));
+          showMsg('login-msg','success','Bienvenido de nuevo, ' + found.name.split(' ')[0] + '!');
+          setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Sesion iniciada correctamente'); }, 1000);
+        } else {
+          showMsg('login-msg','error','Correo o contrasena incorrectos.');
+        }
+      }, 1200);
+    }
+
+    function handleRegister() {
+      hideMsg('register-msg');
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      if (!name || !email || !pass) { showMsg('register-msg','error','Por favor completa todos los campos.'); return; }
+      if (pass.length < 6) { showMsg('register-msg','error','La contrasena debe tener al menos 6 caracteres.'); return; }
+      const btn = document.getElementById('btn-register-submit');
+      btn.classList.add('loading'); btn.textContent = 'Creando cuenta...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Crear cuenta';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        if (users.find(function(u){ return u.email === email; })) {
+          showMsg('register-msg','error','Ya existe una cuenta con ese correo.'); return;
+        }
+        users.push({ name: name, email: email, pass: pass });
+        localStorage.setItem('ks_users', JSON.stringify(users));
+        localStorage.setItem('ks_user', JSON.stringify({ name: name, email: email }));
+        showMsg('register-msg','success','Cuenta creada! Bienvenido, ' + name.split(' ')[0] + '!');
+        setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Ya eres parte de Karasu Sports!'); }, 1200);
+      }, 1400);
+    }
+
+    function handleLogout() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      document.removeEventListener('click', closeMenuOutside);
+      localStorage.removeItem('ks_user');
+      updateNavBtn();
+      showToast('Sesion cerrada. Hasta pronto!');
+    }
+
+    document.addEventListener('DOMContentLoaded', updateNavBtn);
+  </script>
+<script src="botones.js"> </script>
+<script src="carrito.js"></script>
+</body>
+</html>

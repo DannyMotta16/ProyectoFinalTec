@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karasu Sports - Fútbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="carrito.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --accent: #1e8c45; --accent-dark: #166934; }
+
+    /* ── Sport styles ── */
+    .sport-banner { background:var(--accent);color:white;text-align:center;padding:14px;font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase; }
+    .nav-left a.active { color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:2px; }
+    .hero-content button { background:var(--accent);color:white; }
+    .hero-content button:hover { background:white;color:var(--accent); }
+
+    /* ── Tabs ── */
+    .tabs-section { padding:70px 60px 100px;background:#f5f5f5; }
+    .tabs-section > h2 { font-size:42px;margin-bottom:40px; }
+    .tabs-section > h2 span { color:var(--accent); }
+    .tab-bar { display:flex;border-bottom:3px solid #e0e0e0;margin-bottom:50px;flex-wrap:wrap; }
+    .tab-btn { padding:16px 30px;border:none;background:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:600;color:#888;cursor:pointer;position:relative;transition:color .25s;letter-spacing:1px;text-transform:uppercase; }
+    .tab-btn::after { content:'';position:absolute;bottom:-3px;left:0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s ease; }
+    .tab-btn:hover { color:#333; }
+    .tab-btn.active { color:var(--accent); }
+    .tab-btn.active::after { transform:scaleX(1); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* ── Cards ── */
+    .prod-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:30px; }
+    .prod-card { background:white;border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s; }
+    .prod-card:hover { transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,0.12); }
+    .prod-card .img-wrap { width:100%;aspect-ratio:1/1;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;box-sizing:border-box; } .prod-card .img-wrap img { max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block; }
+    .prod-info { padding:20px; }
+    .prod-info h3 { font-size:16px;margin-bottom:8px;font-weight:700; }
+    .prod-price { font-size:19px;font-weight:800;color:var(--accent); }
+
+    /* ── Selector de tallas ── */
+    .size-selector { margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap; }
+    .size-selector label { font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px; }
+    .size-select { padding:7px 12px;border:1.5px solid #e0e0e0;border-radius:8px;font-family:'Montserrat',sans-serif;font-size:13px;color:#111;background:#fafafa;outline:none;cursor:pointer;transition:border-color .2s; }
+    .size-select:focus { border-color:var(--accent); }
+
+    .btn-comprar { display:inline-block;margin-top:14px;padding:10px 24px;background:var(--accent);color:white;border:none;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background .25s;width:100%; }
+    .btn-comprar:hover { background:var(--accent-dark); }
+    .prod-desc { font-size:13px;color:#666;margin:4px 0 10px;line-height:1.5; }
+
+    /* ── Nav-right ── */
+    .nav-right { display:flex;align-items:center;gap:12px; }
+    .search-wrap { display:flex;align-items:center;background:#f2f2f2;border-radius:30px;padding:8px 16px;gap:8px;transition:background .2s;cursor:pointer; }
+    .search-wrap:focus-within { background:#e8e8e8;box-shadow:0 0 0 2px #111; }
+    .search-wrap input { border:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;width:140px;outline:none;cursor:pointer; }
+    .search-wrap input::placeholder { color:#999; }
+    .search-wrap i { color:#666;font-size:14px; }
+    .btn-login { display:flex;align-items:center;gap:7px;padding:9px 20px;background:#111;color:white;border:none;border-radius:30px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,transform .15s;white-space:nowrap; }
+    .btn-login:hover { background:#333;transform:scale(1.04); }
+
+    /* ── Modales Auth ── */
+    .auth-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:white;border-radius:20px;width:100%;max-width:440px;padding:40px 36px;font-family:'Montserrat',sans-serif;transform:translateY(24px);transition:transform .3s;position:relative; }
+    .auth-overlay.open .auth-modal { transform:translateY(0); }
+    .auth-close { position:absolute;top:18px;right:22px;background:none;border:none;font-size:24px;cursor:pointer;color:#888;transition:color .2s; }
+    .auth-close:hover { color:#111; }
+    .auth-tabs { display:flex;border-bottom:2px solid #eee;margin-bottom:28px; }
+    .auth-tab { flex:1;padding:12px;background:none;border:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#aaa;cursor:pointer;position:relative;transition:color .2s;letter-spacing:.5px; }
+    .auth-tab::after { content:'';position:absolute;bottom:-2px;left:0;width:100%;height:2px;background:#111;transform:scaleX(0);transition:transform .3s ease; }
+    .auth-tab.active { color:#111; }
+    .auth-tab.active::after { transform:scaleX(1); }
+    .auth-form { display:none; }
+    .auth-form.active { display:block; }
+    .auth-form .form-group { margin-bottom:16px;display:flex;flex-direction:column;gap:6px; }
+    .auth-form label { font-size:12px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.5px; }
+    .auth-form input { padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;outline:none;background:#fafafa;transition:border-color .2s; }
+    .auth-form input:focus { border-color:#111;background:white; }
+    .btn-auth { width:100%;padding:14px;background:#111;color:white;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;margin-top:8px;transition:background .25s; }
+    .btn-auth:hover { background:#333; }
+    .auth-footer-text { text-align:center;font-size:12px;color:#aaa;margin-top:16px; }
+    .auth-footer-text a { color:#111;font-weight:600;cursor:pointer; }
+
+    /* ── Buscador overlay ── */
+    .search-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:19000;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .search-overlay.open { opacity:1;pointer-events:all; }
+    .search-box { background:white;border-radius:16px;width:100%;max-width:600px;padding:20px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+    .search-box input { flex:1;border:none;outline:none;font-family:'Montserrat',sans-serif;font-size:18px;color:#111; }
+    .search-box input::placeholder { color:#bbb; }
+    .search-box i { font-size:20px;color:#999; }
+    .search-close-btn { background:none;border:none;font-size:22px;color:#bbb;cursor:pointer;transition:color .2s;padding:0 4px; }
+    .search-close-btn:hover { color:#111; }
+    .search-results { background:white;border-radius:0 0 16px 16px;width:100%;max-width:600px;margin-top:-8px;overflow:hidden;display:none; }
+    .search-results.visible { display:block; }
+    .search-result-item { padding:14px 24px;font-size:14px;color:#333;cursor:pointer;border-top:1px solid #f0f0f0;transition:background .15s;display:flex;align-items:center;gap:10px; }
+    .search-result-item:hover { background:#f8f8f8; }
+    .search-result-item i { color:#bbb;font-size:13px; }
+    .search-no-results { padding:18px 24px;font-size:14px;color:#aaa; }
+
+
+    /* Auth feedback */
+    .auth-msg { padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px; }
+    .auth-msg.success { background:#e6f9ee;color:#1a7a3f;border:1px solid #a3e3bc; }
+    .auth-msg.error { background:#fdecea;color:#c0392b;border:1px solid #f5c0bc; }
+    .btn-auth.loading { opacity:.7;pointer-events:none; }
+    @media(max-width:900px) {
+      .tabs-section{padding:40px 20px 60px;}
+      .prod-grid{grid-template-columns:1fr;}
+      .tab-btn{padding:10px 14px;font-size:12px;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">Envíos gratis en compras mayores a $500.000</div>
+
+  <header class="navbar">
+    <div class="logo"><a href="index.html"><img src="img/logo.png" alt="Logo"></a></div>
+    <nav class="nav-left">
+      <a href="basquetbol.html">Basquetbol</a>
+      <a href="voley.html">Vóley</a>
+      <a href="futbol.html" class="active">Fútbol</a>
+    </nav>
+    <div class="nav-right">
+      <div class="search-wrap" onclick="openSearch()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar productos..." readonly>
+      </div>
+      <button class="btn-login" onclick="openAuth('login')">
+        <i class="fa-solid fa-user"></i> Ingresar
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Modal Buscador ── -->
+  <div class="search-overlay" id="searchOverlay" onclick="closeSearchOnBg(event)">
+    <div style="width:100%;max-width:600px;padding:0 20px;">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar productos, deportes…" oninput="runSearch(this.value)" onkeydown="if(event.key==='Escape')closeSearch()">
+        <button class="search-close-btn" onclick="closeSearch()">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Auth -->
+  <div class="auth-overlay" id="authOverlay" onclick="closeAuthOnBg(event)">
+    <div class="auth-modal">
+      <button class="auth-close" onclick="closeAuth()">x</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Iniciar sesion</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Registrarse</button>
+      </div>
+      <div class="auth-form active" id="form-login">
+        <div id="login-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="login-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="login-pass" type="password" placeholder="Tu contrasena"></div>
+        <button class="btn-auth" id="btn-login-submit" onclick="handleLogin()">Iniciar sesion</button>
+        <p class="auth-footer-text">No tienes cuenta? <a onclick="switchAuth('register')">Registrate aqui</a></p>
+      </div>
+      <div class="auth-form" id="form-register">
+        <div id="register-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Nombre completo</label><input id="reg-name" type="text" placeholder="Tu nombre"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="reg-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="reg-pass" type="password" placeholder="Minimo 6 caracteres"></div>
+        <button class="btn-auth" id="btn-register-submit" onclick="handleRegister()">Crear cuenta</button>
+        <p class="auth-footer-text">Ya tienes cuenta? <a onclick="switchAuth('login')">Inicia sesion</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sport-banner">⚽ Sección: Fútbol</div>
+
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-slider">
+      <img src="img/futbol1.png" alt="Fútbol">
+      <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=1400&auto=format&fit=crop" alt="Balón">
+      <img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?q=80&w=1400&auto=format&fit=crop" alt="Jugador">
+    </div>
+    <div class="hero-content">
+      <p class="subtitle">COLECCIÓN FÚTBOL</p>
+      <h1>Juega<br>sin límites</h1>
+      <p class="description">Equipamiento de alto rendimiento: guayos, camisetas, balones y accesorios.</p>
+      <a href="#tab-balones"><button>Ver productos</button></a>
+    </div>
+  </section>
+
+  <section class="tabs-section">
+    <h2>Productos de <span>Fútbol</span></h2>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(event,'balones')">⚽ Balones</button>
+      <button class="tab-btn" onclick="switchTab(event,'guayos')">👟 Guayos</button>
+      <button class="tab-btn" onclick="switchTab(event,'uniformes')">👕 Uniformes</button>
+      <button class="tab-btn" onclick="switchTab(event,'accesorios')">🛡️ Accesorios</button>
+    </div>
+
+    <!-- BALONES -->
+    <div class="tab-panel active" id="tab-balones">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/balon_champions.avif" alt="Champions"></div>
+          <div class="prod-info"><h3>Balón Adidas Champions League</h3><p class="prod-desc">Balón oficial UEFA Champions League, cosido a mano con cuero termobonded.</p><div class="prod-price">$150.000</div>
+            <button class="btn-comprar" data-id="fut-bal-1" onclick="addToCart('fut-bal-1','Balón Adidas Champions League',150000,'img_futbol/balones/balon_champions.avif','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/balon_nike_flight.webp" alt="Nike Flight"></div>
+          <div class="prod-info"><h3>Balón Nike Premier League Flight</h3><p class="prod-desc">Tecnología Aerowsculpt para vuelo estable y predecible en todo tipo de clima.</p><div class="prod-price">$180.000</div>
+            <button class="btn-comprar" data-id="fut-bal-2" onclick="addToCart('fut-bal-2','Balón Nike Premier League Flight',180000,'img_futbol/balones/balon_nike_flight.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/balon_mikasa_futsala.jpg" alt="Futsal"></div>
+          <div class="prod-info"><h3>Balón Futsal Mikasa FL450</h3><p class="prod-desc">Bajo rebote homologado FIFA para canchas de futsal indoor y sintético.</p><div class="prod-price">$130.000</div>
+            <button class="btn-comprar" data-id="fut-bal-3" onclick="addToCart('fut-bal-3','Balón Futsal Mikasa FL450',130000,'img_futbol/balones/balon_mikasa_futsala.jpg','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/Balon_puma.avif" alt="Puma Orbita"></div>
+          <div class="prod-info"><h3>Balón Puma Orbita La Liga</h3><p class="prod-desc">Balón oficial La Liga española, diseño aerodinámico y cámara de butilo.</p><div class="prod-price">$165.000</div>
+            <button class="btn-comprar" data-id="fut-bal-4" onclick="addToCart('fut-bal-4','Balón Puma Orbita La Liga',165000,'img_futbol/balones/Balon_puma.avif','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/balon_penalty.jpg" alt="Entrenamiento"></div>
+          <div class="prod-info"><h3>Balón de Entrenamiento Penalty</h3><p class="prod-desc">Duradero y económico, perfecto para entrenamientos diarios en cualquier superficie.</p><div class="prod-price">$75.000</div>
+            <button class="btn-comprar" data-id="fut-bal-5" onclick="addToCart('fut-bal-5','Balón de Entrenamiento Penalty',75000,'img_futbol/balones/balon_penalty.jpg','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/balones/balon_infantil.webp" alt="Balón infantil"></div>
+          <div class="prod-info"><h3>Balón Fútbol Infantil #3</h3><p class="prod-desc">Tamaño #3 ideal para niños de 5 a 8 años, superficie suave y segura.</p><div class="prod-price">$48.000</div>
+            <button class="btn-comprar" data-id="fut-bal-6" onclick="addToCart('fut-bal-6','Balón Fútbol Infantil #3',48000,'img_futbol/balones/balon_infantil.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUAYOS -->
+    <div class="tab-panel" id="tab-guayos">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/guayosf50.webp" alt="Adidas F50"></div>
+          <div class="prod-info"><h3>Guayos Adidas F50</h3><p class="prod-desc">Suela FG para césped natural, corte ajustado y banda energizada en talón.</p><div class="prod-price">$260.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-1" onclick="addToCart('fut-gua-1','Guayos Adidas F50',260000,'img_futbol/Guayos/guayosf50.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/nike_mercurial.webp" alt="Nike Mercurial"></div>
+          <div class="prod-info"><h3>Guayos Nike Mercurial Vapor</h3><p class="prod-desc">Diseñados para velocidad máxima, suela ACC con agarre en condiciones húmedas.</p><div class="prod-price">$380.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-2" onclick="addToCart('fut-gua-2','Guayos Nike Mercurial Vapor',380000,'img_futbol/Guayos/nike_mercurial.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/puma_future.webp" alt="Puma Future"></div>
+          <div class="prod-info"><h3>Guayos Puma Future 7</h3><p class="prod-desc">Cordones FUZIONFIT+ para ajuste personalizado y control total del balón.</p><div class="prod-price">$310.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-3" onclick="addToCart('fut-gua-3','Guayos Puma Future 7',310000,'img_futbol/Guayos/puma_future.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/new_balance.webp" alt="New Balance"></div>
+          <div class="prod-info"><h3>New Balance Furon v7 Pro</h3><p class="prod-desc">Parte superior de cuero sintético premium con placa de carbono ultraligera.</p><div class="prod-price">$340.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-4" onclick="addToCart('fut-gua-4','New Balance Furon v7 Pro',340000,'img_futbol/Guayos/new_balance.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/mizuno.webp" alt="Mizuno Morelia"></div>
+          <div class="prod-info"><h3>Mizuno Morelia Neo IV</h3><p class="prod-desc">Cuero de canguro japonés para sensación de balón inigualable en punta.</p><div class="prod-price">$420.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-5" onclick="addToCart('fut-gua-5','Mizuno Morelia Neo IV',420000,'img_futbol/Guayos/mizuno.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/Guayos/umbro.webp" alt="Umbro"></div>
+          <div class="prod-info"><h3>Umbro Velocita Pro HG</h3><p class="prod-desc">Suela HG para superficies duras, excelente tracción y precio accesible.</p><div class="prod-price">$195.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-gua-6" onclick="addToCart('fut-gua-6','Umbro Velocita Pro HG',195000,'img_futbol/Guayos/umbro.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UNIFORMES -->
+    <div class="tab-panel" id="tab-uniformes">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/bayern.webp" alt="Bayern"></div>
+          <div class="prod-info"><h3>Camiseta Bayern Munich 2025</h3><p class="prod-desc">Réplica oficial temporada 2025, tela Climacool transpirable y bordado en pecho.</p><div class="prod-price">$190.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-1" onclick="addToCart('fut-uni-1','Camiseta Bayern Munich 2025',190000,'img_futbol/uniforme/bayern.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/madrid_real.jpg" alt="Real Madrid"></div>
+          <div class="prod-info"><h3>Camiseta Real Madrid Local 2025</h3><p class="prod-desc">Réplica oficial local 2025, diseño clásico blanco con escudo bordado.</p><div class="prod-price">$190.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-2" onclick="addToCart('fut-uni-2','Camiseta Real Madrid Local 2025',190000,'img_futbol/uniforme/madrid_real.jpg','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/short_nike.webp" alt="Short"></div>
+          <div class="prod-info"><h3>Short Fútbol Nike Dri-Fit</h3><p class="prod-desc">Tecnología Dri-Fit que evacúa el sudor, elástico cómodo y bolsillos laterales.</p><div class="prod-price">$95.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-3" onclick="addToCart('fut-uni-3','Short Fútbol Nike Dri-Fit',95000,'img_futbol/uniforme/short_nike.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/colombia.jpg" alt="Colombia"></div>
+          <div class="prod-info"><h3>Camiseta Selección Colombia 2025</h3><p class="prod-desc">Edición oficial Federación Colombiana 2025, tela ligera de secado rápido.</p><div class="prod-price">$210.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-4" onclick="addToCart('fut-uni-4','Camiseta Selección Colombia 2025',210000,'img_futbol/uniforme/colombia.jpg','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/arquero.avif" alt="Arquero"></div>
+          <div class="prod-info"><h3>Camiseta de Arquero Adidas Pro</h3><p class="prod-desc">Acolchados en codos y hombros, tela elástica para máxima movilidad del portero.</p><div class="prod-price">$175.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-5" onclick="addToCart('fut-uni-5','Camiseta de Arquero Adidas Pro',175000,'img_futbol/uniforme/arquero.avif','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/uniforme/niño_conjunto.webp" alt="Conjunto niño"></div>
+          <div class="prod-info"><h3>Conjunto Barcelona FC Niño Set Completo</h3><p class="prod-desc">Camiseta + short oficial Barça para niños, tela suave antialérgica.</p><div class="prod-price">$130.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+            </div>
+            <button class="btn-comprar" data-id="fut-uni-6" onclick="addToCart('fut-uni-6','Conjunto Barcelona FC Niño Set Completo',130000,'img_futbol/uniforme/niño_conjunto.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ACCESORIOS -->
+    <div class="tab-panel" id="tab-accesorios">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/accesorios/guantes_miyagi.webp" alt="Guantes"></div>
+          <div class="prod-info"><h3>Guantes Portero Miyagi Pro</h3><p class="prod-desc">Palma de látex negativo, corte profesional con cierre de velcro ajustable.</p><div class="prod-price">$80.000</div>
+            <button class="btn-comprar" data-id="fut-acc-1" onclick="addToCart('fut-acc-1','Guantes Portero Miyagi Pro',80000,'img_futbol/accesorios/guantes_miyagi.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/accesorios/Guantes_Portero_Reusch_Attrakt.webp" alt="Guantes Reusch"></div>
+          <div class="prod-info"><h3>Guantes Portero Reusch Attrakt</h3><p class="prod-desc">Tecnología Attrakt para máximo agarre en condiciones secas y húmedas.</p><div class="prod-price">$140.000</div>
+            <button class="btn-comprar" data-id="fut-acc-2" onclick="addToCart('fut-acc-2','Guantes Portero Reusch Attrakt',140000,'img_futbol/accesorios/Guantes_Portero_Reusch_Attrakt.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/accesorios/Espinilleras_Adidas_Tiro_Club.webp" alt="Espinilleras"></div>
+          <div class="prod-info"><h3>Espinilleras Adidas Tiro Club</h3><p class="prod-desc">Carcasa de polipropileno con foam absorbente, ligeras y de bajo perfil.</p><div class="prod-price">$55.000</div>
+            <button class="btn-comprar" data-id="fut-acc-3" onclick="addToCart('fut-acc-3','Espinilleras Adidas Tiro Club',55000,'img_futbol/accesorios/Espinilleras_Adidas_Tiro_Club.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/accesorios/MediasAntideslizantesBlancasCortasEmpinado.webp" alt="Medias"></div>
+          <div class="prod-info"><h3>Medias Fútbol Antideslizantes</h3><p class="prod-desc">Puntos antideslizantes en planta, media caña ergonómica y sin costuras.</p><div class="prod-price">$30.000</div>
+            <button class="btn-comprar" data-id="fut-acc-4" onclick="addToCart('fut-acc-4','Medias Fútbol Antideslizantes',30000,'img_futbol/accesorios/MediasAntideslizantesBlancasCortasEmpinado.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_futbol/accesorios/tobillera_compresion.avif" alt="Tobillera"></div>
+          <div class="prod-info"><h3>Tobillera de Compresión Nike</h3><p class="prod-desc">Compresión graduada para soporte en esguinces leves y prevención de lesiones.</p><div class="prod-price">$48.000</div>
+            <button class="btn-comprar" data-id="fut-acc-5" onclick="addToCart('fut-acc-5','Tobillera de Compresión Nike',48000,'img_futbol/accesorios/tobillera_compresion.avif','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/cinta_kinesiologica.webp" alt="Cinta kinesiologica"></div>
+          <div class="prod-info"><h3>Cinta Kinesiológica Deportiva</h3><div class="prod-price">$25.000</div>
+            <button class="btn-comprar" data-id="fut-acc-6" onclick="addToCart('fut-acc-6','Cinta Kinesiológica Deportiva',25000,'img_voley/accesorios/cinta_kinesiologica.webp','Fútbol')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><div class="row">
+      <div class="columna columna-33 footer-logo">
+        <img src="img/logo.png" class="logo-footer" alt="Logo">
+        <p>Tu tienda de ropa y artículos deportivos. Basketball, fútbol y vóley en un solo lugar.</p>
+      </div>
+      <div class="columna columna-33">
+        <h3>Contacto</h3><p>Neiva - Colombia</p><p>+57 311 513 5227</p><p>Atención: Lunes a Sábado</p>
+      </div>
+      <div class="columna columna-33">
+        <h3>Síguenos</h3>
+        <ul class="socials">
+          <li><a href="https://www.facebook.com/share/1GM6qEEEpy/" target="_blank" class="social-icon facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+          <li><a href="https://www.instagram.com/dani_motta675?igsh=MWtmeDY2MTkybjNldA==" target="_blank" class="social-icon instagram"><i class="fa-brands fa-instagram"></i></a></li>
+        </ul>
+      </div>
+    </div></div>
+    <div class="barra-footer">© 2026 Karasu Sports - Todos los derechos reservados</div>
+  </footer>
+
+  <script>
+    let idx = 0;
+    const slider = document.querySelector(".hero-slider");
+    setInterval(() => { idx=(idx+1)%3; slider.style.transform=`translateX(-${idx*100}%)`; }, 4000);
+
+    function switchTab(e, id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById('tab-'+id).classList.add('active');
+    }
+
+    /* ── Catálogo de búsqueda ── */
+    const catalog = [
+      { name: 'Balón Adidas Champions League', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Balón Nike Premier League Flight', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Balón Futsal Mikasa FL450', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Adidas F50', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Nike Mercurial Vapor', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Bayern Munich 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Selección Colombia 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guantes Portero Miyagi Pro', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Espinilleras Adidas Tiro Club', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Arco de Fútbol Portátil Plegable', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Mikasa V200W – Vóley de Piso', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Asics Gel Rocket 12', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Rodilleras Mizuno en Gel', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Balón Oficial NBA Spalding', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Chicago Bulls', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Tablero de Basquetbol T200', url: 'basquetbol.html', sport: 'Basquetbol' },
+    ];
+    function openSearch() {
+      document.getElementById('searchOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('searchInput').focus(), 100);
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSearch() {
+      document.getElementById('searchOverlay').classList.remove('open');
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+    function closeSearchOnBg(e) { if (e.target===document.getElementById('searchOverlay')) closeSearch(); }
+    function runSearch(q) {
+      const el = document.getElementById('searchResults');
+      if (!q.trim()) { el.classList.remove('visible'); return; }
+      const found = catalog.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+      if (found.length === 0) {
+        el.innerHTML = `<p class="search-no-results">No se encontraron productos para "<b>${q}</b>"</p>`;
+      } else {
+        el.innerHTML = found.map(p =>
+          `<div class="search-result-item" onclick="window.location='${p.url}'">
+            <i class="fa-solid fa-tag"></i><span>${p.name}</span>
+            <span style="margin-left:auto;font-size:11px;color:#bbb;text-transform:uppercase;">${p.sport}</span>
+          </div>`
+        ).join('');
+      }
+      el.classList.add('visible');
+    }
+    function openAuth(tab) { switchAuth(tab); document.getElementById('authOverlay').classList.add('open'); document.body.style.overflow='hidden'; }
+    function closeAuth() { document.getElementById('authOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    function closeAuthOnBg(e) { if (e.target===document.getElementById('authOverlay')) closeAuth(); }
+    function switchAuth(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      document.getElementById('form-'+tab).classList.add('active');
+    }
+    /* Auth simulada */
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'auth-msg ' + type;
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+    function hideMsg(id) { const el = document.getElementById(id); if(el) el.style.display='none'; }
+
+    function updateNavBtn() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      const btn = document.querySelector('.btn-login');
+      if (!btn) return;
+      if (user) {
+        const first = user.name.split(' ')[0];
+        btn.innerHTML = '<i class="fa-solid fa-user-check"></i> ' + first + ' <span style="font-weight:400;opacity:.7;font-size:11px;">v</span>';
+        btn.onclick = openUserMenu;
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-user"></i> Ingresar';
+        btn.onclick = function(){ openAuth('login'); };
+      }
+    }
+
+    function openUserMenu() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      if (!user) return;
+      const existing = document.getElementById('user-menu');
+      if (existing) { existing.remove(); return; }
+      const menu = document.createElement('div');
+      menu.id = 'user-menu';
+      menu.style.cssText = 'position:fixed;top:72px;right:24px;background:white;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.15);padding:8px 0;min-width:200px;z-index:18000;font-family:Montserrat,sans-serif;';
+      menu.innerHTML = '<div style="padding:14px 20px;border-bottom:1px solid #f0f0f0;"><div style="font-size:13px;font-weight:700;color:#111;">' + user.name + '</div><div style="font-size:11px;color:#aaa;margin-top:2px;">' + user.email + '</div></div>'
+        + '<div onclick="closeUserMenuAndGoProfile()" style="padding:12px 20px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#f8f8f8\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-box" style="color:#aaa;width:16px;"></i> Mis pedidos</div>'
+        + '<div onclick="handleLogout()" style="padding:12px 20px;font-size:13px;color:#e74c3c;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#fff5f5\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-right-from-bracket" style="width:16px;"></i> Cerrar sesion</div>';
+      document.body.appendChild(menu);
+      setTimeout(function(){ document.addEventListener('click', closeMenuOutside); }, 10);
+    }
+    function closeMenuOutside(e) {
+      const menu = document.getElementById('user-menu');
+      if (menu && !menu.contains(e.target) && !document.querySelector('.btn-login').contains(e.target)) {
+        menu.remove(); document.removeEventListener('click', closeMenuOutside);
+      }
+    }
+    function closeUserMenuAndGoProfile() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      showToast('Seccion "Mis pedidos" proximamente disponible');
+    }
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:14px 24px;border-radius:30px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:opacity .4s;white-space:nowrap;';
+      t.textContent = msg; document.body.appendChild(t);
+      setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 400); }, 2800);
+    }
+
+    function handleLogin() {
+      hideMsg('login-msg');
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      if (!email || !pass) { showMsg('login-msg','error','Por favor completa todos los campos.'); return; }
+      const btn = document.getElementById('btn-login-submit');
+      btn.classList.add('loading'); btn.textContent = 'Verificando...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Iniciar sesion';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        const found = users.find(function(u){ return u.email === email && u.pass === pass; });
+        if (found) {
+          localStorage.setItem('ks_user', JSON.stringify({ name: found.name, email: found.email }));
+          showMsg('login-msg','success','Bienvenido de nuevo, ' + found.name.split(' ')[0] + '!');
+          setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Sesion iniciada correctamente'); }, 1000);
+        } else {
+          showMsg('login-msg','error','Correo o contrasena incorrectos.');
+        }
+      }, 1200);
+    }
+
+    function handleRegister() {
+      hideMsg('register-msg');
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      if (!name || !email || !pass) { showMsg('register-msg','error','Por favor completa todos los campos.'); return; }
+      if (pass.length < 6) { showMsg('register-msg','error','La contrasena debe tener al menos 6 caracteres.'); return; }
+      const btn = document.getElementById('btn-register-submit');
+      btn.classList.add('loading'); btn.textContent = 'Creando cuenta...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Crear cuenta';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        if (users.find(function(u){ return u.email === email; })) {
+          showMsg('register-msg','error','Ya existe una cuenta con ese correo.'); return;
+        }
+        users.push({ name: name, email: email, pass: pass });
+        localStorage.setItem('ks_users', JSON.stringify(users));
+        localStorage.setItem('ks_user', JSON.stringify({ name: name, email: email }));
+        showMsg('register-msg','success','Cuenta creada! Bienvenido, ' + name.split(' ')[0] + '!');
+        setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Ya eres parte de Karasu Sports!'); }, 1200);
+      }, 1400);
+    }
+
+    function handleLogout() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      document.removeEventListener('click', closeMenuOutside);
+      localStorage.removeItem('ks_user');
+      updateNavBtn();
+      showToast('Sesion cerrada. Hasta pronto!');
+    }
+
+    document.addEventListener('DOMContentLoaded', updateNavBtn);
+  </script>
+  <script src="carrito.js"></script>
+</body>
+</html>

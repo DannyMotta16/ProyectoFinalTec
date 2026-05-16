@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karasu Sports – Basquetbol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="carrito.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --accent: #e87722; --accent-dark: #c5621a; }
+    .sport-banner { background:var(--accent);color:white;text-align:center;padding:14px;font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase; }
+    .nav-left a.active { color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:2px; }
+    .hero-content button { background:var(--accent);color:white; }
+    .hero-content button:hover { background:white;color:var(--accent); }
+    .tabs-section { padding:70px 60px 100px;background:#f5f5f5; }
+    .tabs-section > h2 { font-size:42px;margin-bottom:40px; }
+    .tabs-section > h2 span { color:var(--accent); }
+    .tab-bar { display:flex;border-bottom:3px solid #e0e0e0;margin-bottom:50px;flex-wrap:wrap; }
+    .tab-btn { padding:16px 30px;border:none;background:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:600;color:#888;cursor:pointer;position:relative;transition:color .25s;letter-spacing:1px;text-transform:uppercase; }
+    .tab-btn::after { content:'';position:absolute;bottom:-3px;left:0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s ease; }
+    .tab-btn:hover { color:#333; }
+    .tab-btn.active { color:var(--accent); }
+    .tab-btn.active::after { transform:scaleX(1); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+    .prod-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:30px; }
+    .prod-card { background:white;border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s; }
+    .prod-card:hover { transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,0.12); }
+    .prod-card .img-wrap { width:100%;aspect-ratio:1/1;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;box-sizing:border-box; } .prod-card .img-wrap img { max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block; }
+    .prod-info { padding:20px; }
+    .prod-info h3 { font-size:16px;margin-bottom:8px;font-weight:700; }
+    .prod-price { font-size:19px;font-weight:800;color:var(--accent); }
+    .btn-comprar { display:inline-block;margin-top:14px;padding:10px 24px;background:var(--accent);color:white;border:none;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background .25s;width:100%; }
+    .btn-comprar:hover { background:var(--accent-dark); }
+    .prod-desc { font-size:13px;color:#666;margin:4px 0 10px;line-height:1.5; }
+    /* ── Nav-right ── */
+    .nav-right { display:flex;align-items:center;gap:12px; }
+    .search-wrap { display:flex;align-items:center;background:#f2f2f2;border-radius:30px;padding:8px 16px;gap:8px;transition:background .2s;cursor:pointer; }
+    .search-wrap:focus-within { background:#e8e8e8;box-shadow:0 0 0 2px #111; }
+    .search-wrap input { border:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;width:140px;outline:none;cursor:pointer; }
+    .search-wrap input::placeholder { color:#999; }
+    .search-wrap i { color:#666;font-size:14px; }
+    .btn-login { display:flex;align-items:center;gap:7px;padding:9px 20px;background:#111;color:white;border:none;border-radius:30px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,transform .15s;white-space:nowrap; }
+    .btn-login:hover { background:#333;transform:scale(1.04); }
+
+    /* ── Modales Auth ── */
+    .auth-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:white;border-radius:20px;width:100%;max-width:440px;padding:40px 36px;font-family:'Montserrat',sans-serif;transform:translateY(24px);transition:transform .3s;position:relative; }
+    .auth-overlay.open .auth-modal { transform:translateY(0); }
+    .auth-close { position:absolute;top:18px;right:22px;background:none;border:none;font-size:24px;cursor:pointer;color:#888;transition:color .2s; }
+    .auth-close:hover { color:#111; }
+    .auth-tabs { display:flex;border-bottom:2px solid #eee;margin-bottom:28px; }
+    .auth-tab { flex:1;padding:12px;background:none;border:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#aaa;cursor:pointer;position:relative;transition:color .2s;letter-spacing:.5px; }
+    .auth-tab::after { content:'';position:absolute;bottom:-2px;left:0;width:100%;height:2px;background:#111;transform:scaleX(0);transition:transform .3s ease; }
+    .auth-tab.active { color:#111; }
+    .auth-tab.active::after { transform:scaleX(1); }
+    .auth-form { display:none; }
+    .auth-form.active { display:block; }
+    .auth-form .form-group { margin-bottom:16px;display:flex;flex-direction:column;gap:6px; }
+    .auth-form label { font-size:12px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.5px; }
+    .auth-form input { padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;outline:none;background:#fafafa;transition:border-color .2s; }
+    .auth-form input:focus { border-color:#111;background:white; }
+    .btn-auth { width:100%;padding:14px;background:#111;color:white;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;margin-top:8px;transition:background .25s; }
+    .btn-auth:hover { background:#333; }
+    .auth-footer-text { text-align:center;font-size:12px;color:#aaa;margin-top:16px; }
+    .auth-footer-text a { color:#111;font-weight:600;cursor:pointer; }
+
+    /* ── Buscador overlay ── */
+    .search-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:19000;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .search-overlay.open { opacity:1;pointer-events:all; }
+    .search-box { background:white;border-radius:16px;width:100%;max-width:600px;padding:20px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+    .search-box input { flex:1;border:none;outline:none;font-family:'Montserrat',sans-serif;font-size:18px;color:#111; }
+    .search-box input::placeholder { color:#bbb; }
+    .search-box i { font-size:20px;color:#999; }
+    .search-close-btn { background:none;border:none;font-size:22px;color:#bbb;cursor:pointer;transition:color .2s;padding:0 4px; }
+    .search-close-btn:hover { color:#111; }
+    .search-results { background:white;border-radius:0 0 16px 16px;width:100%;max-width:600px;margin-top:-8px;overflow:hidden;display:none; }
+    .search-results.visible { display:block; }
+    .search-result-item { padding:14px 24px;font-size:14px;color:#333;cursor:pointer;border-top:1px solid #f0f0f0;transition:background .15s;display:flex;align-items:center;gap:10px; }
+    .search-result-item:hover { background:#f8f8f8; }
+    .search-result-item i { color:#bbb;font-size:13px; }
+    .search-no-results { padding:18px 24px;font-size:14px;color:#aaa; }
+
+
+    /* Auth feedback */
+    .auth-msg { padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px; }
+    .auth-msg.success { background:#e6f9ee;color:#1a7a3f;border:1px solid #a3e3bc; }
+    .auth-msg.error { background:#fdecea;color:#c0392b;border:1px solid #f5c0bc; }
+    .btn-auth.loading { opacity:.7;pointer-events:none; }
+    @media(max-width:900px) { .tabs-section{padding:40px 20px 60px;} .prod-grid{grid-template-columns:1fr;} .tab-btn{padding:10px 14px;font-size:12px;} }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">Envíos gratis en compras mayores a $500.000</div>
+
+  <header class="navbar">
+    <div class="logo"><a href="index.html"><img src="img/logo.png" alt="Logo"></a></div>
+    <nav class="nav-left">
+      <a href="basquetbol.html" class="active">Basquetbol</a>
+      <a href="voley.html">Vóley</a>
+      <a href="futbol.html">Fútbol</a>
+    </nav>
+    <div class="nav-right">
+      <div class="search-wrap" onclick="openSearch()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar productos..." readonly>
+      </div>
+      <button class="btn-login" onclick="openAuth('login')">
+        <i class="fa-solid fa-user"></i> Ingresar
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Modal Buscador ── -->
+  <div class="search-overlay" id="searchOverlay" onclick="closeSearchOnBg(event)">
+    <div style="width:100%;max-width:600px;padding:0 20px;">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar productos, deportes…" oninput="runSearch(this.value)" onkeydown="if(event.key==='Escape')closeSearch()">
+        <button class="search-close-btn" onclick="closeSearch()">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Auth -->
+  <div class="auth-overlay" id="authOverlay" onclick="closeAuthOnBg(event)">
+    <div class="auth-modal">
+      <button class="auth-close" onclick="closeAuth()">x</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Iniciar sesion</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Registrarse</button>
+      </div>
+      <div class="auth-form active" id="form-login">
+        <div id="login-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="login-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="login-pass" type="password" placeholder="Tu contrasena"></div>
+        <button class="btn-auth" id="btn-login-submit" onclick="handleLogin()">Iniciar sesion</button>
+        <p class="auth-footer-text">No tienes cuenta? <a onclick="switchAuth('register')">Registrate aqui</a></p>
+      </div>
+      <div class="auth-form" id="form-register">
+        <div id="register-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Nombre completo</label><input id="reg-name" type="text" placeholder="Tu nombre"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="reg-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="reg-pass" type="password" placeholder="Minimo 6 caracteres"></div>
+        <button class="btn-auth" id="btn-register-submit" onclick="handleRegister()">Crear cuenta</button>
+        <p class="auth-footer-text">Ya tienes cuenta? <a onclick="switchAuth('login')">Inicia sesion</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sport-banner">🏀 Sección: Basquetbol</div>
+
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-slider">
+      <img src="img/basquetbol.avif" alt="Basquetbol">
+      <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?q=80&w=1400&auto=format&fit=crop" alt="Cancha">
+      <img src="https://images.unsplash.com/photo-1504450758481-7338eba7524a?q=80&w=1400&auto=format&fit=crop" alt="Jugador">
+    </div>
+    <div class="hero-content">
+      <p class="subtitle">COLECCIÓN BASQUETBOL</p>
+      <h1>Domina<br>la cancha</h1>
+      <p class="description">Equipamiento profesional para baloncesto: balones, zapatillas, tableros y más.</p>
+      <a href="#productos-destacados-basket"><button>Ver productos</button></a>
+    </div>
+  </section>
+
+  <section class="tabs-section">
+    <h2>Productos de <span>Basquetbol</span></h2>
+    <div class="tab-bar" id="productos-destacados-basket">
+      <button class="tab-btn active" onclick="switchTab(event,'balones')">🏀 Balones</button>
+      <button class="tab-btn" onclick="switchTab(event,'calzado')">👟 Calzado</button>
+      <button class="tab-btn" onclick="switchTab(event,'uniformes')">👕 Uniformes</button>
+      <button class="tab-btn" onclick="switchTab(event,'equipamiento')">🏗️ Equipamiento</button>
+      <button class="tab-btn" onclick="switchTab(event,'accesorios')">🧤 Accesorios</button>
+    </div>
+
+    <!-- BALONES -->
+    <div class="tab-panel active" id="tab-balones">
+      <div class="prod-grid">
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/Spalding_gold.webp" alt=""></div>
+          <div class="prod-info"><h3>Balón Oficial NBA Spalding</h3><p class="prod-desc">Balón oficial NBA cuero genuino, ideal para canchas interiores de parquet.</p><div class="prod-price">$180.000</div>
+          <button class="btn-comprar" data-id="bask-bal-1" onclick="addToCart('bask-bal-1','Balón Oficial NBA Spalding',180000,'img_basquet/balones/Spalding_gold.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/balon_entrenamiento.webp" alt=""></div>
+          <div class="prod-info"><h3>Balón Entrenamiento Molten</h3><p class="prod-desc">Goma duradera para entrenamiento en cancha exterior e interior.</p><div class="prod-price">$95.000</div>
+          <button class="btn-comprar" data-id="bask-bal-2" onclick="addToCart('bask-bal-2','Balón Entrenamiento Molten',95000,'img_basquet/balones/balon_entrenamiento.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/wilson_balon.jpg" alt=""></div>
+          <div class="prod-info"><h3>Balón Basketball Infantil Wilson</h3><p class="prod-desc">Tamaño 5, perfecto para niños de iniciación, agarre fácil y duradero.</p><div class="prod-price">$65.000</div>
+          <button class="btn-comprar" data-id="bask-bal-3" onclick="addToCart('bask-bal-3','Balón Basketball Infantil Wilson',65000,'img_basquet/balones/wilson_balon.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/bg_5000_mundial.jpg" alt=""></div>
+          <div class="prod-info"><h3>Balón Molten FIBA BG5000</h3><p class="prod-desc">Balón oficial FIBA mundiales, cuero compuesto premium de 12 paneles.</p><div class="prod-price">$220.000</div>
+          <button class="btn-comprar" data-id="bask-bal-4" onclick="addToCart('bask-bal-4','Balón Molten FIBA BG5000',220000,'img_basquet/balones/bg_5000_mundial.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/Wilson_evolution_interior.jpg" alt=""></div>
+          <div class="prod-info"><h3>Balón Wilson Evolution Interior</h3><p class="prod-desc">Cuero microfiber de alta calidad, tacto suave y rebote consistente en cancha.</p><div class="prod-price">$160.000</div>
+          <button class="btn-comprar" data-id="bask-bal-5" onclick="addToCart('bask-bal-5','Balón Wilson Evolution Interior',160000,'img_basquet/balones/Wilson_evolution_interior.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/balones/mini_balon.webp" alt=""></div>
+          <div class="prod-info"><h3>Mini Balón NBA Decorativo</h3><p class="prod-desc">Réplica decorativa tamaño 1, ideal para coleccionistas y fanáticos de la NBA.</p><div class="prod-price">$45.000</div>
+          <button class="btn-comprar" data-id="bask-bal-6" onclick="addToCart('bask-bal-6','Mini Balón NBA Decorativo',45000,'img_basquet/balones/mini_balon.webp','Basquetbol')">Agregar al carrito</button></div></div>
+      </div>
+    </div>
+
+    <!-- CALZADO -->
+    <div class="tab-panel" id="tab-calzado">
+      <div class="prod-grid">
+        
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/Adidas_DON_issue5_zapatillas.jpg" alt=""></div>
+          <div class="prod-info"><h3>Zapatillas Adidas D.O.N Issue 5</h3><p class="prod-desc">Firma de Donovan Mitchell, suela de goma con tracción en espina de pez.</p><div class="prod-price">$450.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+          <button class="btn-comprar" data-id="bask-cal-1" onclick="addToCart('bask-cal-1','Zapatillas Adidas D.O.N Issue 5',450000,'img_basquet/zapatos/Adidas_DON_issue5_zapatillas.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+       
+          <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/Knitted_mash_zapatillas.jpg" alt=""></div>
+          <div class="prod-info"><h3>Knitted Mash</h3><p class="prod-desc">Upper tejido transpirable con soporte lateral reforzado para cortes rápidos.</p><div class="prod-price">$320.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+          <button class="btn-comprar" data-id="bask-cal-2" onclick="addToCart('bask-cal-2','Knitted Mash',320000,'img_basquet/zapatos/Knitted_mash_zapatillas.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        
+          <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/Nike_ja2_zapatillas.jpg" alt=""></div>
+          <div class="prod-info"><h3>Nike Ja 2</h3><p class="prod-desc">Firma de Ja Morant, React foam ligero y tracción multidireccional en cancha.</p><div class="prod-price">$750.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+          <button class="btn-comprar" data-id="bask-cal-3" onclick="addToCart('bask-cal-3','Nike Ja 2',750000,'img_basquet/zapatos/Nike_ja2_zapatillas.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        
+          <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/Under_armor_zapatillas.jpg" alt=""></div>
+          <div class="prod-info"><h3>Under Armor basquet plus</h3><p class="prod-desc">Tecnología HOVR para amortiguación responsiva en cada pisada y salto.</p><div class="prod-price">$520.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+          <button class="btn-comprar" data-id="bask-cal-4" onclick="addToCart('bask-cal-4','Under Armor basquet plus',520000,'img_basquet/zapatos/Under_armor_zapatillas.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        
+          <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/Y2K_zapatillas.jpg" alt=""></div>
+          <div class="prod-info"><h3>Y2K zapatillas</h3><p class="prod-desc">Estilo retro con tecnología moderna, suela de goma duradera y acolchado extra.</p><div class="prod-price">$390.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>
+          <button class="btn-comprar" data-id="bask-cal-5" onclick="addToCart('bask-cal-5','Y2K zapatillas',390000,'img_basquet/zapatos/Y2K_zapatillas.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        
+          <div class="prod-card"><div class="img-wrap"><img src="img_basquet/zapatos/NIKE+AIR+ZOOM+G.T.+CUT.avif" alt=""></div>
+          <div class="prod-info"><h3>Nike air zoom G.T</h3><p class="prod-desc">Cámara Air Zoom en punta para explosividad en arranques y cambios de dirección.</p><div class="prod-price">$610.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select></div>        
+          <button class="btn-comprar" data-id="bask-cal-6" onclick="addToCart('bask-cal-6','Nike air zoom G.T',610000,'img_basquet/zapatos/NIKE+AIR+ZOOM+G.T.+CUT.avif','Basquetbol')">Agregar al carrito</button></div></div>
+      </div>
+    </div>
+
+    <!-- UNIFORMES -->
+    <div class="tab-panel" id="tab-uniformes">
+      <div class="prod-grid">
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/chicago_bulls.webp" alt=""></div>
+          <div class="prod-info"><h3>Camiseta NBA Chicago Bulls</h3><p class="prod-desc">Réplica oficial Bulls, tela Dri-Fit con número bordado y escudo licenciado.</p><div class="prod-price">$200.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-1"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-1" onclick="addToCart('bask-uni-1','Camiseta NBA Chicago Bulls',200000,'img_basquet/uniformes/chicago_bulls.webp','Basquetbol')">Agregar al carrito</button></div></div>
+
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/golden_warriors.webp" alt=""></div>
+          <div class="prod-info"><h3>Camiseta NBA Golden State Warriors</h3><p class="prod-desc">Diseño clásico azul Royal, tela ligera transpirable con escudo oficial.</p><div class="prod-price">$200.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-2"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-2" onclick="addToCart('bask-uni-2','Camiseta NBA Golden State Warriors',200000,'img_basquet/uniformes/golden_warriors.webp','Basquetbol')">Agregar al carrito</button></div></div>
+
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/short_basquet_pro.jpg" alt=""></div>
+          <div class="prod-info"><h3>Short de Juego Basketball Pro</h3><p class="prod-desc">Tela elástica 4 vías, largo reglamentario con cordón ajustable interior.</p><div class="prod-price">$130.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-3"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-3" onclick="addToCart('bask-uni-3','Short de Juego Basketball Pro',130000,'img_basquet/uniformes/short_basquet_pro.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/conjunto_reversible.webp" alt=""></div>
+          <div class="prod-info"><h3>Conjunto Basquetbol Reversible</h3><p class="prod-desc">Camiseta + short reversibles, dos colores en uno para entrenamientos y partidos.</p><div class="prod-price">$280.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-4"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-4" onclick="addToCart('bask-uni-4','Conjunto Basquetbol Reversible',280000,'img_basquet/uniformes/conjunto_reversible.webp','Basquetbol')">Agregar al carrito</button></div></div>
+
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/camiseta_lakers.avif" alt=""></div>
+          <div class="prod-info"><h3>Camiseta NBA Los Angeles Lakers</h3><p class="prod-desc">Diseño oro y morado icónico, tela transpirable con número estampado oficial.</p><div class="prod-price">$200.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-5"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-5" onclick="addToCart('bask-uni-5','Camiseta NBA Los Angeles Lakers',200000,'img_basquet/uniformes/camiseta_lakers.avif','Basquetbol')">Agregar al carrito</button></div></div>
+
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/uniformes/basquet_niño.jpg" alt=""></div>
+          <div class="prod-info"><h3>Uniforme Basquetbol Niño Set</h3><p class="prod-desc">Camiseta + short para niños, tela suave hipoalergénica disponible en varios colores.</p><div class="prod-price">$145.000</div>
+          <div class="size-selector"><label>Talla</label>
+          <select class="size-select" data-size-for="bask-uni-6"><option value="">Selecciona talla</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+          <button class="btn-comprar" data-id="bask-uni-6" onclick="addToCart('bask-uni-6','Uniforme Basquetbol Niño Set',145000,'img_basquet/uniformes/basquet_niño.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+      </div>
+    </div>
+
+    <!-- EQUIPAMIENTO -->
+    <div class="tab-panel" id="tab-equipamiento">
+      <div class="prod-grid">
+        <div class="prod-card"><div class="img-wrap"><img src="img/Tablero_-_Aro_de_Basquetbol_T200__28269.png" alt=""></div>
+          <div class="prod-info"><h3>Tablero de Basquetbol T200</h3><p class="prod-desc">Acrílico transparente con aro regulación, ideal para patios y canchas exteriores.</p><div class="prod-price">$140.000</div>
+          <button class="btn-comprar" data-id="bask-equ-1" onclick="addToCart('bask-equ-1','Tablero de Basquetbol T200',140000,'img/Tablero_-_Aro_de_Basquetbol_T200__28269.png','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/equipamientos/aro_baloncesto_malla_nylon.webp" alt=""></div>
+          <div class="prod-info"><h3>Aro Profesional con Red en Nylon</h3><p class="prod-desc">Aro de acero galvanizado calibre 5, incluye red de nylon de repuesto.</p><div class="prod-price">$95.000</div>
+          <button class="btn-comprar" data-id="bask-equ-2" onclick="addToCart('bask-equ-2','Aro Profesional con Red en Nylon',95000,'img_basquet/equipamientos/aro_baloncesto_malla_nylon.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/equipamientos/bomba_infladora.webp" alt=""></div>
+          <div class="prod-info"><h3>Bomba infladora con manómetro</h3><p class="prod-desc">Bomba de doble acción con manómetro para presión exacta en cada balón.</p><div class="prod-price">$28.000</div>
+          <button class="btn-comprar" data-id="bask-equ-3" onclick="addToCart('bask-equ-3','Bomba infladora con manómetro',28000,'img_basquet/equipamientos/bomba_infladora.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/equipamientos/Tablero_portatil.webp" alt=""></div>
+          <div class="prod-info"><h3>Tablero Portátil Ajustable Pro</h3><p class="prod-desc">Altura ajustable 2.45m a 3.05m, base de agua y ruedas para fácil movilidad.</p><div class="prod-price">$380.000</div>
+          <button class="btn-comprar" data-id="bask-equ-4" onclick="addToCart('bask-equ-4','Tablero Portátil Ajustable Pro',380000,'img_basquet/equipamientos/Tablero_portatil.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/equipamientos/red_repuesto.webp" alt=""></div>
+          <div class="prod-info"><h3>Red de Repuesto para Aro</h3><p class="prod-desc">Red de nylon reforzado compatible con aros estándar de 45cm de diámetro.</p><div class="prod-price">$22.000</div>
+          <button class="btn-comprar" data-id="bask-equ-5" onclick="addToCart('bask-equ-5','Red de Repuesto para Aro',22000,'img_basquet/equipamientos/red_repuesto.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/equipamientos/set_conos_entreno.webp" alt=""></div>
+          <div class="prod-info"><h3>Set de Conos de Entrenamiento</h3><p class="prod-desc">12 conos de PVC flexible multicolor para drills de agilidad y coordinación.</p><div class="prod-price">$35.000</div>
+          <button class="btn-comprar" data-id="bask-equ-6" onclick="addToCart('bask-equ-6','Set de Conos de Entrenamiento',35000,'img_basquet/equipamientos/set_conos_entreno.webp','Basquetbol')">Agregar al carrito</button></div></div>
+      </div>
+    </div>
+
+    <!-- ACCESORIOS -->
+    <div class="tab-panel" id="tab-accesorios">
+      <div class="prod-grid">
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/mangas_compresion.jpg" alt=""></div>
+          <div class="prod-info"><h3>Mangas de Compresión Basketball</h3><p class="prod-desc">Compresión en antebrazo que mejora circulación y protege del sol en exteriores.</p><div class="prod-price">$60.000</div>
+          <button class="btn-comprar" data-id="bask-acc-1" onclick="addToCart('bask-acc-1','Mangas de Compresión Basketball',60000,'img_basquet/accesorios/mangas_compresion.jpg','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/rodillera_compresion.webp" alt=""></div>
+          <div class="prod-info"><h3>Rodilleras de compresión (unidad)</h3><p class="prod-desc">Neopreno de alta densidad para estabilizar la rótula en saltos y aterrizajes.</p><div class="prod-price">$85.000</div>
+          <button class="btn-comprar" data-id="bask-acc-2" onclick="addToCart('bask-acc-2','Rodilleras de compresión',85000,'img_basquet/accesorios/rodillera_compresion.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/tobillera_gel.webp" alt=""></div>
+          <div class="prod-info"><h3>Tobilleras de Gel</h3><p class="prod-desc">Almohadillas de gel viscoelástico que absorben impactos y previenen esguinces.</p><div class="prod-price">$35.000</div>
+          <button class="btn-comprar" data-id="bask-acc-3" onclick="addToCart('bask-acc-3','Tobilleras de Gel',35000,'img_basquet/accesorios/tobillera_gel.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/muñequera.gif" alt=""></div>
+          <div class="prod-info"><h3>Cintillo y Muñequera NBA Set</h3><p class="prod-desc">Set de cintillo de cabeza + muñequeras con logos NBA bordados, algodón absorbente.</p><div class="prod-price">$28.000</div>
+          <button class="btn-comprar" data-id="bask-acc-4" onclick="addToCart('bask-acc-4','Cintillo y Muñequera NBA Set',28000,'img_basquet/accesorios/muñequera.gif','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/tobillera_pro.webp" alt=""></div>
+          <div class="prod-info"><h3>Tobillera Estabilizadora Pro</h3><p class="prod-desc">Correas cruzadas de sujeción para estabilidad total en movimientos laterales.</p><div class="prod-price">$55.000</div>
+          <button class="btn-comprar" data-id="bask-acc-5" onclick="addToCart('bask-acc-5','Tobillera Estabilizadora Pro',55000,'img_basquet/accesorios/tobillera_pro.webp','Basquetbol')">Agregar al carrito</button></div></div>
+        <div class="prod-card"><div class="img-wrap"><img src="img_basquet/accesorios/protectores_dedos.webp" alt=""></div>
+          <div class="prod-info"><h3>Protectores de Dedo Profesional</h3><p class="prod-desc">Splints de aluminio acolchado para proteger dedos durante recepciones intensas.</p><div class="prod-price">$32.000</div>
+          <button class="btn-comprar" data-id="bask-acc-6" onclick="addToCart('bask-acc-6','Protectores de Dedo Profesional',32000,'img_basquet/accesorios/protectores_dedos.webp','Basquetbol')">Agregar al carrito</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><div class="row">
+      <div class="columna columna-33 footer-logo"><img src="img/logo.png" class="logo-footer" alt="Logo"><p>Tu tienda de ropa y artículos deportivos. Basketball, fútbol y vóley en un solo lugar.</p></div>
+      <div class="columna columna-33"><h3>Contacto</h3><p>Neiva - Colombia</p><p>+57 311 513 5227</p><p>Atención: Lunes a Sábado</p></div>
+      <div class="columna columna-33"><h3>Síguenos</h3>
+        <ul class="socials">
+          <li><a href="https://www.facebook.com/share/1GM6qEEEpy/" target="_blank" class="social-icon facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+          <li><a href="https://www.instagram.com/dani_motta675?igsh=MWtmeDY2MTkybjNldA==" target="_blank" class="social-icon instagram"><i class="fa-brands fa-instagram"></i></a></li>
+        </ul>
+      </div>
+    </div></div>
+    <div class="barra-footer">© 2026 Karasu Sports - Todos los derechos reservados</div>
+  </footer>
+
+  <script>
+    let idx=0; const slider=document.querySelector(".hero-slider");
+    setInterval(()=>{idx=(idx+1)%3;slider.style.transform=`translateX(-${idx*100}%)`;},4000);
+    function switchTab(e,id){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById('tab-'+id).classList.add('active');
+    }
+
+    /* ── Catálogo de búsqueda ── */
+    const catalog = [
+      { name: 'Balón Oficial NBA Spalding', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Entrenamiento Molten', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Basketball Infantil Wilson', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Molten FIBA BG5000', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Chicago Bulls', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Los Angeles Lakers', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Tablero de Basquetbol T200', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Tablero Portátil Ajustable Pro', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Mangas de Compresión Basketball', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Rodilleras de compresión', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Adidas Champions League', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Nike Mercurial Vapor', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Selección Colombia 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Mikasa V200W – Vóley de Piso', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Asics Gel Rocket 12', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Rodilleras Mizuno en Gel', url: 'voley.html', sport: 'Vóley' },
+    ];
+    function openSearch() { document.getElementById('searchOverlay').classList.add('open'); setTimeout(()=>document.getElementById('searchInput').focus(),100); document.body.style.overflow='hidden'; }
+    function closeSearch() { document.getElementById('searchOverlay').classList.remove('open'); document.getElementById('searchInput').value=''; document.getElementById('searchResults').classList.remove('visible'); document.body.style.overflow=''; }
+    function closeSearchOnBg(e) { if(e.target===document.getElementById('searchOverlay'))closeSearch(); }
+    function runSearch(q) {
+      const el=document.getElementById('searchResults');
+      if(!q.trim()){el.classList.remove('visible');return;}
+      const found=catalog.filter(p=>p.name.toLowerCase().includes(q.toLowerCase()));
+      if(found.length===0){ el.innerHTML=`<p class="search-no-results">No se encontraron productos para "<b>${q}</b>"</p>`; }
+      else { el.innerHTML=found.map(p=>`<div class="search-result-item" onclick="window.location='${p.url}'"><i class="fa-solid fa-tag"></i><span>${p.name}</span><span style="margin-left:auto;font-size:11px;color:#bbb;text-transform:uppercase;">${p.sport}</span></div>`).join(''); }
+      el.classList.add('visible');
+    }
+    function openAuth(tab){ switchAuth(tab); document.getElementById('authOverlay').classList.add('open'); document.body.style.overflow='hidden'; }
+    function closeAuth(){ document.getElementById('authOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    function closeAuthOnBg(e){ if(e.target===document.getElementById('authOverlay'))closeAuth(); }
+    function switchAuth(tab){ document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active')); document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active')); document.getElementById('tab-'+tab).classList.add('active'); document.getElementById('form-'+tab).classList.add('active'); }
+    function handleLogin(){ alert('Función de inicio de sesión próximamente disponible.'); }
+    function handleRegister(){ alert('Función de registro próximamente disponible.'); }
+  </script>
+  <script src="carrito.js"></script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Karasu Sports - Vóley</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="carrito.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root { --accent: #1a6fc4; --accent-dark: #145599; }
+
+    /* ── Sport styles ── */
+    .sport-banner { background:var(--accent);color:white;text-align:center;padding:14px;font-size:14px;font-weight:700;letter-spacing:4px;text-transform:uppercase; }
+    .nav-left a.active { color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent);padding-bottom:2px; }
+    .hero-content button { background:var(--accent);color:white; }
+    .hero-content button:hover { background:white;color:var(--accent); }
+
+    /* ── Tabs ── */
+    .tabs-section { padding:70px 60px 100px;background:#f5f5f5; }
+    .tabs-section > h2 { font-size:42px;margin-bottom:40px; }
+    .tabs-section > h2 span { color:var(--accent); }
+    .tab-bar { display:flex;border-bottom:3px solid #e0e0e0;margin-bottom:50px;flex-wrap:wrap; }
+    .tab-btn { padding:16px 30px;border:none;background:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:600;color:#888;cursor:pointer;position:relative;transition:color .25s;letter-spacing:1px;text-transform:uppercase; }
+    .tab-btn::after { content:'';position:absolute;bottom:-3px;left:0;width:100%;height:3px;background:var(--accent);transform:scaleX(0);transition:transform .3s ease; }
+    .tab-btn:hover { color:#333; }
+    .tab-btn.active { color:var(--accent); }
+    .tab-btn.active::after { transform:scaleX(1); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* ── Cards ── */
+    .prod-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:30px; }
+    .prod-card { background:white;border-radius:16px;overflow:hidden;transition:transform .3s,box-shadow .3s; }
+    .prod-card:hover { transform:translateY(-8px);box-shadow:0 20px 50px rgba(0,0,0,0.12); }
+    .prod-card .img-wrap { width:100%;aspect-ratio:1/1;background:#f5f5f5;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:16px;box-sizing:border-box; } .prod-card .img-wrap img { max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block; }
+    .prod-info { padding:20px; }
+    .prod-info h3 { font-size:16px;margin-bottom:8px;font-weight:700; }
+    .prod-price { font-size:19px;font-weight:800;color:var(--accent); }
+
+    /* ── Selector de tallas ── */
+    .size-selector { margin-top:12px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .size-selector label { font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px; }
+    .size-select {
+      padding:7px 12px; border:1.5px solid #e0e0e0; border-radius:8px;
+      font-family:'Montserrat',sans-serif; font-size:13px; color:#111;
+      background:#fafafa; outline:none; cursor:pointer; transition:border-color .2s;
+    }
+    .size-select:focus { border-color:var(--accent); }
+
+    .btn-comprar { display:inline-block;margin-top:14px;padding:10px 24px;background:var(--accent);color:white;border:none;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background .25s;width:100%; }
+    .btn-comprar:hover { background:var(--accent-dark); }
+    .prod-desc { font-size:13px;color:#666;margin:4px 0 10px;line-height:1.5; }
+
+    /* ── Nav-right ── */
+    .nav-right { display:flex;align-items:center;gap:12px; }
+    .search-wrap { display:flex;align-items:center;background:#f2f2f2;border-radius:30px;padding:8px 16px;gap:8px;transition:background .2s;cursor:pointer; }
+    .search-wrap:focus-within { background:#e8e8e8;box-shadow:0 0 0 2px #111; }
+    .search-wrap input { border:none;background:transparent;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;width:140px;outline:none;cursor:pointer; }
+    .search-wrap input::placeholder { color:#999; }
+    .search-wrap i { color:#666;font-size:14px; }
+    .btn-login { display:flex;align-items:center;gap:7px;padding:9px 20px;background:#111;color:white;border:none;border-radius:30px;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:background .2s,transform .15s;white-space:nowrap; }
+    .btn-login:hover { background:#333;transform:scale(1.04); }
+
+    /* ── Modales Auth ── */
+    .auth-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .auth-overlay.open { opacity:1;pointer-events:all; }
+    .auth-modal { background:white;border-radius:20px;width:100%;max-width:440px;padding:40px 36px;font-family:'Montserrat',sans-serif;transform:translateY(24px);transition:transform .3s;position:relative; }
+    .auth-overlay.open .auth-modal { transform:translateY(0); }
+    .auth-close { position:absolute;top:18px;right:22px;background:none;border:none;font-size:24px;cursor:pointer;color:#888;transition:color .2s; }
+    .auth-close:hover { color:#111; }
+    .auth-tabs { display:flex;border-bottom:2px solid #eee;margin-bottom:28px; }
+    .auth-tab { flex:1;padding:12px;background:none;border:none;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;color:#aaa;cursor:pointer;position:relative;transition:color .2s;letter-spacing:.5px; }
+    .auth-tab::after { content:'';position:absolute;bottom:-2px;left:0;width:100%;height:2px;background:#111;transform:scaleX(0);transition:transform .3s ease; }
+    .auth-tab.active { color:#111; }
+    .auth-tab.active::after { transform:scaleX(1); }
+    .auth-form { display:none; }
+    .auth-form.active { display:block; }
+    .auth-form .form-group { margin-bottom:16px;display:flex;flex-direction:column;gap:6px; }
+    .auth-form label { font-size:12px;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.5px; }
+    .auth-form input { padding:12px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;color:#111;outline:none;background:#fafafa;transition:border-color .2s; }
+    .auth-form input:focus { border-color:#111;background:white; }
+    .btn-auth { width:100%;padding:14px;background:#111;color:white;border:none;border-radius:10px;font-family:'Montserrat',sans-serif;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.5px;margin-top:8px;transition:background .25s; }
+    .btn-auth:hover { background:#333; }
+    .auth-footer-text { text-align:center;font-size:12px;color:#aaa;margin-top:16px; }
+    .auth-footer-text a { color:#111;font-weight:600;cursor:pointer; }
+
+    /* ── Buscador overlay ── */
+    .search-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:19000;display:flex;align-items:flex-start;justify-content:center;padding-top:120px;opacity:0;pointer-events:none;transition:opacity .3s; }
+    .search-overlay.open { opacity:1;pointer-events:all; }
+    .search-box { background:white;border-radius:16px;width:100%;max-width:600px;padding:20px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+    .search-box input { flex:1;border:none;outline:none;font-family:'Montserrat',sans-serif;font-size:18px;color:#111; }
+    .search-box input::placeholder { color:#bbb; }
+    .search-box i { font-size:20px;color:#999; }
+    .search-close-btn { background:none;border:none;font-size:22px;color:#bbb;cursor:pointer;transition:color .2s;padding:0 4px; }
+    .search-close-btn:hover { color:#111; }
+    .search-results { background:white;border-radius:0 0 16px 16px;width:100%;max-width:600px;margin-top:-8px;overflow:hidden;display:none; }
+    .search-results.visible { display:block; }
+    .search-result-item { padding:14px 24px;font-size:14px;color:#333;cursor:pointer;border-top:1px solid #f0f0f0;transition:background .15s;display:flex;align-items:center;gap:10px; }
+    .search-result-item:hover { background:#f8f8f8; }
+    .search-result-item i { color:#bbb;font-size:13px; }
+    .search-no-results { padding:18px 24px;font-size:14px;color:#aaa; }
+
+
+    /* Auth feedback */
+    .auth-msg { padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:14px; }
+    .auth-msg.success { background:#e6f9ee;color:#1a7a3f;border:1px solid #a3e3bc; }
+    .auth-msg.error { background:#fdecea;color:#c0392b;border:1px solid #f5c0bc; }
+    .btn-auth.loading { opacity:.7;pointer-events:none; }
+    @media(max-width:900px) {
+      .tabs-section{padding:40px 20px 60px;}
+      .prod-grid{grid-template-columns:1fr;}
+      .tab-btn{padding:10px 14px;font-size:12px;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">Envíos gratis en compras mayores a $500.000</div>
+
+  <header class="navbar">
+    <div class="logo"><a href="index.html"><img src="img/logo.png" alt="Logo"></a></div>
+    <nav class="nav-left">
+      <a href="basquetbol.html">Basquetbol</a>
+      <a href="voley.html" class="active">Vóley</a>
+      <a href="futbol.html">Fútbol</a>
+    </nav>
+    <div class="nav-right">
+      <div class="search-wrap" onclick="openSearch()">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar productos..." readonly>
+      </div>
+      <button class="btn-login" onclick="openAuth('login')">
+        <i class="fa-solid fa-user"></i> Ingresar
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Modal Buscador ── -->
+  <div class="search-overlay" id="searchOverlay" onclick="closeSearchOnBg(event)">
+    <div style="width:100%;max-width:600px;padding:0 20px;">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="searchInput" placeholder="Buscar productos, deportes…" oninput="runSearch(this.value)" onkeydown="if(event.key==='Escape')closeSearch()">
+        <button class="search-close-btn" onclick="closeSearch()">x</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Modal Auth -->
+  <div class="auth-overlay" id="authOverlay" onclick="closeAuthOnBg(event)">
+    <div class="auth-modal">
+      <button class="auth-close" onclick="closeAuth()">x</button>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Iniciar sesion</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Registrarse</button>
+      </div>
+      <div class="auth-form active" id="form-login">
+        <div id="login-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="login-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="login-pass" type="password" placeholder="Tu contrasena"></div>
+        <button class="btn-auth" id="btn-login-submit" onclick="handleLogin()">Iniciar sesion</button>
+        <p class="auth-footer-text">No tienes cuenta? <a onclick="switchAuth('register')">Registrate aqui</a></p>
+      </div>
+      <div class="auth-form" id="form-register">
+        <div id="register-msg" class="auth-msg" style="display:none"></div>
+        <div class="form-group"><label>Nombre completo</label><input id="reg-name" type="text" placeholder="Tu nombre"></div>
+        <div class="form-group"><label>Correo electronico</label><input id="reg-email" type="email" placeholder="correo@ejemplo.com"></div>
+        <div class="form-group"><label>Contrasena</label><input id="reg-pass" type="password" placeholder="Minimo 6 caracteres"></div>
+        <button class="btn-auth" id="btn-register-submit" onclick="handleRegister()">Crear cuenta</button>
+        <p class="auth-footer-text">Ya tienes cuenta? <a onclick="switchAuth('login')">Inicia sesion</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sport-banner">🏐 Sección: Voleibol</div>
+
+  <section class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-slider">
+      <img src="img/voley.png" alt="Vóley">
+      <img src="https://images.unsplash.com/photo-1592656094267-764a45160876?q=80&w=1400&auto=format&fit=crop" alt="Jugadoras">
+      <img src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?q=80&w=1400&auto=format&fit=crop" alt="Vóley playa">
+    </div>
+    <div class="hero-content">
+      <p class="subtitle">COLECCIÓN VOLEIBOL</p>
+      <h1>Vuela<br>alto</h1>
+      <p class="description">Equipamiento profesional: balones, tenis, rodilleras, mangas y más.</p>
+      <a href="#tab-balones"><button>Ver productos</button></a>
+    </div>
+  </section>
+
+  <section class="tabs-section">
+    <h2>Productos de <span>Voleibol</span></h2>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchTab(event,'balones')">🏐 Balones</button>
+      <button class="tab-btn" onclick="switchTab(event,'calzado')">👟 Calzado</button>
+      <button class="tab-btn" onclick="switchTab(event,'implementos')">🏗️ Implementos</button>
+      <button class="tab-btn" onclick="switchTab(event,'accesorios')">🧤 Accesorios</button>
+    </div>
+
+    <!-- BALONES -->
+    <div class="tab-panel active" id="tab-balones">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/mikasa 200w.webp" alt="Mikasa V200W"></div>
+          <div class="prod-info"><h3>Mikasa V200W - Vóley de Piso</h3><p class="prod-desc">Balón oficial de competencia indoor, cuero sintético de alta durabilidad.</p><div class="prod-price">$550.000</div>
+            <button class="btn-comprar" data-id="vol-bal-1" onclick="addToCart('vol-bal-1','Mikasa V200W – Vóley de Piso',550000,'img_voley/balon/mikasa 200w.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/balon_playa.avif" alt="VLS300"></div>
+          <div class="prod-info"><h3>Balón Vóley Playa Mikasa VLS300</h3><p class="prod-desc">Diseñado para playa, resistente al agua y arena con grip mejorado.</p><div class="prod-price">$450.000</div>
+            <button class="btn-comprar" data-id="vol-bal-2" onclick="addToCart('vol-bal-2','Balón Vóley Playa Mikasa VLS300',450000,'img_voley/balon/balon_playa.avif','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/molten_v5m5000.webp" alt="Molten V5"></div>
+          <div class="prod-info"><h3>Molten V5M5000 Entrenamiento</h3><p class="prod-desc">Ideal para entrenamiento intensivo, cámara de aire de larga duración.</p><div class="prod-price">$380.000</div>
+            <button class="btn-comprar" data-id="vol-bal-3" onclick="addToCart('vol-bal-3','Molten V5M5000 Entrenamiento',380000,'img_voley/balon/molten_v5m5000.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/mikasa_profesional.webp" alt="Mikasa MVA200"></div>
+          <div class="prod-info"><h3>Mikasa MVA200 Liga Profesional</h3><p class="prod-desc">Balón oficial de la FIVB, usado en ligas profesionales a nivel mundial.</p><div class="prod-price">$420.000</div>
+            <button class="btn-comprar" data-id="vol-bal-4" onclick="addToCart('vol-bal-4','Mikasa MVA200 Liga Profesional',420000,'img_voley/balon/mikasa_profesional.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/wilson_balon.png" alt="Wilson AVP"></div>
+          <div class="prod-info"><h3>Balón Playa Wilson AVP</h3><p class="prod-desc">Balón oficial del tour AVP, excelente flotabilidad y control en playa.</p><div class="prod-price">$180.000</div>
+            <button class="btn-comprar" data-id="vol-bal-5" onclick="addToCart('vol-bal-5','Balón Playa Wilson AVP',180000,'img_voley/balon/wilson_balon.png','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/balon/balon_entreno_niños.jpg" alt="Infantil"></div>
+          <div class="prod-info"><h3>Balón Vóley Iniciación Infantil</h3><p class="prod-desc">Tamaño y peso adaptado para niños en etapa de iniciación deportiva.</p><div class="prod-price">$120.000</div>
+            <button class="btn-comprar" data-id="vol-bal-6" onclick="addToCart('vol-bal-6','Balón Vóley Iniciación Infantil',120000,'img_voley/balon/balon_entreno_niños.jpg','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALZADO -->
+    <div class="tab-panel" id="tab-calzado">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/tenis asics.jpg" alt="Asics Gel Rocket"></div>
+          <div class="prod-info"><h3>Asics Gel Rocket 12</h3><p class="prod-desc">Zapatilla indoor con amortiguación GEL, ideal para jugadores de todos los niveles.</p><div class="prod-price">$320.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-1" onclick="addToCart('vol-cal-1','Asics Gel Rocket 12',320000,'img_voley/calzados/tenis asics.jpg','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/asics novablast.webp" alt="Asics Novablast"></div>
+          <div class="prod-info"><h3>Asics Novablast 5TR Masculino</h3><p class="prod-desc">Máxima energía de retorno con tecnología FLYTEFOAM Blast+ para saltos explosivos.</p><div class="prod-price">$750.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-2" onclick="addToCart('vol-cal-2','Asics Novablast 5TR Masculino',750000,'img_voley/calzados/asics novablast.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/mizuno_wave_z8.webp" alt="Mizuno Wave"></div>
+          <div class="prod-info"><h3>Mizuno Wave Lightning Z8</h3><p class="prod-desc">Tecnología Wave para estabilidad lateral y suela antideslizante de alto rendimiento.</p><div class="prod-price">$790.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-3" onclick="addToCart('vol-cal-3','Zapatillas Mizuno Wave Lightning',390000,'img_voley/calzados/mizuno_wave_lightning.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/Nike_react.webp" alt="Nike React"></div>
+          <div class="prod-info"><h3>Nike React Hyperset Vóley</h3><p class="prod-desc">Espuma React ultraligera con tracción multidireccional para canchas indoor.</p><div class="prod-price">$680.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-4" onclick="addToCart('vol-cal-4','Nike React Hyperset Vóley',680000,'img_voley/calzados/Nike_react.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/asics_metarise.webp" alt="Adidas Crazyflight"></div>
+          <div class="prod-info"><h3>Asics Metarise 2</h3><p class="prod-desc">Zapatilla premium de competencia, diseñada para bloqueadores y atacantes élite.</p><div class="prod-price">$1.250.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-5" onclick="addToCart('vol-cal-5','Asics Metarise 2',1250000,'img_voley/calzados/asics_metarise.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/calzados/wave_momentum_mizuno.jpg" alt="Mizuno Cyclone"></div>
+          <div class="prod-info"><h3>Mizuno Wave Momentum 3</h3><p class="prod-desc">Comodidad superior con soporte medio y excelente agarre en cancha de madera.</p><div class="prod-price">$955.000</div>
+            <div class="size-selector"><label>Talla</label>
+              <select class="size-select"><option value="">Selecciona talla</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option></select>
+            </div>
+            <button class="btn-comprar" data-id="vol-cal-6" onclick="addToCart('vol-cal-6','Mizuno Wave Momentum 3',955000,'img_voley/calzados/wave_momentum_mizuno.jpg','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- IMPLEMENTOS -->
+    <div class="tab-panel" id="tab-implementos">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/implementos/Malla_miyagi.webp " alt="Malla oficial"></div>
+          <div class="prod-info"><h3>Malla Miyagi</h3><p class="prod-desc">Malla oficial de competencia, altura regulable y fácil instalación.</p><div class="prod-price">$280.000</div>
+            <button class="btn-comprar" data-id="vol-imp-1" onclick="addToCart('vol-imp-1','Malla Miyagi',280000,'img_voley/implementos/Malla_miyagi.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/implementos/porta_balones.jpg" alt="Tarro porta balones"></div>
+          <div class="prod-info"><h3>Porta Balones</h3><p class="prod-desc">Tarro con ruedas para almacenar y transportar hasta 6 balones fácilmente.</p><div class="prod-price">$75.000</div>
+            <button class="btn-comprar" data-id="vol-imp-2" onclick="addToCart('vol-imp-2','Porta Balones',75000,'img_voley/implementos/porta_balones.jpg','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/implementos/postes_voley.png" alt="Postes FIVB"></div>
+          <div class="prod-info"><h3>Postes de Vóley Regulación FIVB</h3><p class="prod-desc">Acero galvanizado, altura ajustable, incluye sistema de tensor de red.</p><div class="prod-price">$650.000</div>
+            <button class="btn-comprar" data-id="vol-imp-3" onclick="addToCart('vol-imp-3','Postes de Vóley Regulación FIVB',650000,'img_voley/implementos/postes_voley.png','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/implementos/Antenas_señalizacion.webp" alt="Antenas"></div>
+          <div class="prod-info"><h3>Antenas de Señalización Vóley</h3><p class="prod-desc">Par de antenas reglamentarias fibra de vidrio flexible, colores FIVB.</p><div class="prod-price">$48.000</div>
+            <button class="btn-comprar" data-id="vol-imp-4" onclick="addToCart('vol-imp-4','Antenas de Señalización Vóley',48000,'img_voley/implementos/Antenas_señalizacion.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/implementos/kit_arbitro.webp" alt="Kit árbitro"></div>
+          <div class="prod-info"><h3>Kit de Árbitro Silbato + Planilla</h3><p class="prod-desc">Silbato profesional Fox40 más planilla de anotación oficial incluida.</p><div class="prod-price">$38.000</div>
+            <button class="btn-comprar" data-id="vol-imp-5" onclick="addToCart('vol-imp-5','Kit de Árbitro Silbato + Planilla',38000,'img_voley/implementos/kit_arbitro.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_basquet/equipamientos/bomba_infladora.webp" alt="Bomba infladora"></div>
+          <div class="prod-info"><h3>Bomba Infladora con Manómetro</h3><p class="prod-desc">Bomba de doble acción con manómetro para presión exacta en cada balón.</p><div class="prod-price">$28.000</div>
+            <button class="btn-comprar" data-id="vol-imp-6" onclick="addToCart('vol-imp-6','Bomba Infladora con Manómetro',28000,'img_basquet/equipamientos/bomba_infladora.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCESORIOS -->
+    <div class="tab-panel" id="tab-accesorios">
+      <div class="prod-grid">
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/rodilleras_mizuno.webp" alt="Rodilleras"></div>
+          <div class="prod-info"><h3>Rodilleras Mizuno en Gel</h3><p class="prod-desc">Relleno de gel doble que absorbe el impacto al caer en recepciones y rollos.</p><div class="prod-price">$110.000</div>
+            <button class="btn-comprar" data-id="vol-acc-1" onclick="addToCart('vol-acc-1','Rodilleras Mizuno en Gel',110000,'img_voley/accesorios/rodilleras_mizuno.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/mangas.webp" alt="Mangas"></div>
+          <div class="prod-info"><h3>Mangas Protectoras Vóley Unisex</h3><p class="prod-desc">Compresión graduada que mejora la circulación y reduce la fatiga en antebrazo.</p><div class="prod-price">$90.000</div>
+            <button class="btn-comprar" data-id="vol-acc-2" onclick="addToCart('vol-acc-2','Mangas Protectoras Vóley Unisex',90000,'img_voley/accesorios/mangas.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/tobilleras.png" alt="Tobilleras"></div>
+          <div class="prod-info"><h3>Tobilleras de Soporte Volleyball</h3><p class="prod-desc">Soporte lateral reforzado para prevenir esguinces durante juego intenso.</p><div class="prod-price">$55.000</div>
+            <button class="btn-comprar" data-id="vol-acc-3" onclick="addToCart('vol-acc-3','Tobilleras de Soporte Volleyball',55000,'img_voley/accesorios/tobilleras.png','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/Muñequera_deportiva.webp" alt="Muñequeras"></div>
+          <div class="prod-info"><h3>Muñequeras Deportivas Set x2</h3><p class="prod-desc">Tela absorbente de sudor, elásticas y confortables para toda la sesión.</p><div class="prod-price">$32.000</div>
+            <button class="btn-comprar" data-id="vol-acc-4" onclick="addToCart('vol-acc-4','Muñequeras Deportivas Set x2',32000,'img_voley/accesorios/Muñequera_deportiva.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/coderas_voley.webp" alt="Coderas"></div>
+          <div class="prod-info"><h3>Coderas de Protección Vóley</h3><p class="prod-desc">Protección de silicona acolchada para caídas en piso duro o parquet.</p><div class="prod-price">$65.000</div>
+            <button class="btn-comprar" data-id="vol-acc-5" onclick="addToCart('vol-acc-5','Coderas de Protección Vóley',65000,'img_voley/accesorios/coderas_voley.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+        <div class="prod-card">
+          <div class="img-wrap"><img src="img_voley/accesorios/cinta_kinesiologica.webp" alt="Cinta kinesiológica"></div>
+          <div class="prod-info"><h3>Cinta Kinesiológica Deportiva</h3><p class="prod-desc">Kinesio tape elástica resistente al sudor, 5m de longitud, varios colores.</p><div class="prod-price">$25.000</div>
+            <button class="btn-comprar" data-id="vol-acc-6" onclick="addToCart('vol-acc-6','Cinta Kinesiológica Deportiva',25000,'img/mangas.webp','Vóley')">Agregar al carrito</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><div class="row">
+      <div class="columna columna-33 footer-logo">
+        <img src="img/logo.png" class="logo-footer" alt="Logo">
+        <p>Tu tienda de ropa y artículos deportivos. Basketball, fútbol y vóley en un solo lugar.</p>
+      </div>
+      <div class="columna columna-33">
+        <h3>Contacto</h3><p>Neiva - Colombia</p><p>+57 311 513 5227</p><p>Atención: Lunes a Sábado</p>
+      </div>
+      <div class="columna columna-33">
+        <h3>Síguenos</h3>
+        <ul class="socials">
+          <li><a href="https://www.facebook.com/share/1GM6qEEEpy/" target="_blank" class="social-icon facebook"><i class="fa-brands fa-facebook-f"></i></a></li>
+          <li><a href="https://www.instagram.com/dani_motta675?igsh=MWtmeDY2MTkybjNldA==" target="_blank" class="social-icon instagram"><i class="fa-brands fa-instagram"></i></a></li>
+        </ul>
+      </div>
+    </div></div>
+    <div class="barra-footer">© 2026 Karasu Sports - Todos los derechos reservados</div>
+  </footer>
+
+  <script>
+    let idx = 0;
+    const slider = document.querySelector(".hero-slider");
+    setInterval(() => { idx=(idx+1)%3; slider.style.transform=`translateX(-${idx*100}%)`; }, 4000);
+
+    function switchTab(e, id) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.getElementById('tab-'+id).classList.add('active');
+    }
+
+    /* ── Catálogo de búsqueda ── */
+    const catalog = [
+      { name: 'Mikasa V200W - Vóley de Piso', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Balón Vóley Playa Mikasa VLS300', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Asics Gel Rocket 12', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Zapatillas Mizuno Wave Lightning', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Rodilleras Mizuno en Gel', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Mangas Protectoras Vóley Unisex', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Malla Oficial de Competencia', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Postes de Vóley Regulación FIVB', url: 'voley.html', sport: 'Vóley' },
+      { name: 'Balón Oficial NBA Spalding', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Camiseta NBA Chicago Bulls', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Tablero de Basquetbol T200', url: 'basquetbol.html', sport: 'Basquetbol' },
+      { name: 'Balón Adidas Champions League', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guayos Adidas F50', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Camiseta Bayern Munich 2025', url: 'futbol.html', sport: 'Fútbol' },
+      { name: 'Guantes Portero Miyagi Pro', url: 'futbol.html', sport: 'Fútbol' },
+    ];
+    function openSearch() {
+      document.getElementById('searchOverlay').classList.add('open');
+      setTimeout(() => document.getElementById('searchInput').focus(), 100);
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSearch() {
+      document.getElementById('searchOverlay').classList.remove('open');
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').classList.remove('visible');
+      document.body.style.overflow = '';
+    }
+    function closeSearchOnBg(e) { if (e.target === document.getElementById('searchOverlay')) closeSearch(); }
+    function runSearch(q) {
+      const el = document.getElementById('searchResults');
+      if (!q.trim()) { el.classList.remove('visible'); return; }
+      const found = catalog.filter(p => p.name.toLowerCase().includes(q.toLowerCase()));
+      if (found.length === 0) {
+        el.innerHTML = `<p class="search-no-results">No se encontraron productos para "<b>${q}</b>"</p>`;
+      } else {
+        el.innerHTML = found.map(p =>
+          `<div class="search-result-item" onclick="window.location='${p.url}'">
+            <i class="fa-solid fa-tag"></i><span>${p.name}</span>
+            <span style="margin-left:auto;font-size:11px;color:#bbb;text-transform:uppercase;">${p.sport}</span>
+          </div>`
+        ).join('');
+      }
+      el.classList.add('visible');
+    }
+    function openAuth(tab) { switchAuth(tab); document.getElementById('authOverlay').classList.add('open'); document.body.style.overflow='hidden'; }
+    function closeAuth() { document.getElementById('authOverlay').classList.remove('open'); document.body.style.overflow=''; }
+    function closeAuthOnBg(e) { if (e.target===document.getElementById('authOverlay')) closeAuth(); }
+    function switchAuth(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+      document.getElementById('tab-'+tab).classList.add('active');
+      document.getElementById('form-'+tab).classList.add('active');
+    }
+    /* Auth simulada */
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'auth-msg ' + type;
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+    function hideMsg(id) { const el = document.getElementById(id); if(el) el.style.display='none'; }
+
+    function updateNavBtn() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      const btn = document.querySelector('.btn-login');
+      if (!btn) return;
+      if (user) {
+        const first = user.name.split(' ')[0];
+        btn.innerHTML = '<i class="fa-solid fa-user-check"></i> ' + first + ' <span style="font-weight:400;opacity:.7;font-size:11px;">v</span>';
+        btn.onclick = openUserMenu;
+      } else {
+        btn.innerHTML = '<i class="fa-solid fa-user"></i> Ingresar';
+        btn.onclick = function(){ openAuth('login'); };
+      }
+    }
+
+    function openUserMenu() {
+      const user = JSON.parse(localStorage.getItem('ks_user') || 'null');
+      if (!user) return;
+      const existing = document.getElementById('user-menu');
+      if (existing) { existing.remove(); return; }
+      const menu = document.createElement('div');
+      menu.id = 'user-menu';
+      menu.style.cssText = 'position:fixed;top:72px;right:24px;background:white;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,0.15);padding:8px 0;min-width:200px;z-index:18000;font-family:Montserrat,sans-serif;';
+      menu.innerHTML = '<div style="padding:14px 20px;border-bottom:1px solid #f0f0f0;"><div style="font-size:13px;font-weight:700;color:#111;">' + user.name + '</div><div style="font-size:11px;color:#aaa;margin-top:2px;">' + user.email + '</div></div>'
+        + '<div onclick="closeUserMenuAndGoProfile()" style="padding:12px 20px;font-size:13px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#f8f8f8\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-box" style="color:#aaa;width:16px;"></i> Mis pedidos</div>'
+        + '<div onclick="handleLogout()" style="padding:12px 20px;font-size:13px;color:#e74c3c;cursor:pointer;display:flex;align-items:center;gap:10px;" onmouseover="this.style.background=\'#fff5f5\'" onmouseout="this.style.background=\'\'"><i class="fa-solid fa-right-from-bracket" style="width:16px;"></i> Cerrar sesion</div>';
+      document.body.appendChild(menu);
+      setTimeout(function(){ document.addEventListener('click', closeMenuOutside); }, 10);
+    }
+    function closeMenuOutside(e) {
+      const menu = document.getElementById('user-menu');
+      if (menu && !menu.contains(e.target) && !document.querySelector('.btn-login').contains(e.target)) {
+        menu.remove(); document.removeEventListener('click', closeMenuOutside);
+      }
+    }
+    function closeUserMenuAndGoProfile() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      showToast('Seccion "Mis pedidos" proximamente disponible');
+    }
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:14px 24px;border-radius:30px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:600;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:opacity .4s;white-space:nowrap;';
+      t.textContent = msg; document.body.appendChild(t);
+      setTimeout(function(){ t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 400); }, 2800);
+    }
+
+    function handleLogin() {
+      hideMsg('login-msg');
+      const email = document.getElementById('login-email').value.trim();
+      const pass  = document.getElementById('login-pass').value;
+      if (!email || !pass) { showMsg('login-msg','error','Por favor completa todos los campos.'); return; }
+      const btn = document.getElementById('btn-login-submit');
+      btn.classList.add('loading'); btn.textContent = 'Verificando...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Iniciar sesion';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        const found = users.find(function(u){ return u.email === email && u.pass === pass; });
+        if (found) {
+          localStorage.setItem('ks_user', JSON.stringify({ name: found.name, email: found.email }));
+          showMsg('login-msg','success','Bienvenido de nuevo, ' + found.name.split(' ')[0] + '!');
+          setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Sesion iniciada correctamente'); }, 1000);
+        } else {
+          showMsg('login-msg','error','Correo o contrasena incorrectos.');
+        }
+      }, 1200);
+    }
+
+    function handleRegister() {
+      hideMsg('register-msg');
+      const name  = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pass  = document.getElementById('reg-pass').value;
+      if (!name || !email || !pass) { showMsg('register-msg','error','Por favor completa todos los campos.'); return; }
+      if (pass.length < 6) { showMsg('register-msg','error','La contrasena debe tener al menos 6 caracteres.'); return; }
+      const btn = document.getElementById('btn-register-submit');
+      btn.classList.add('loading'); btn.textContent = 'Creando cuenta...';
+      setTimeout(function() {
+        btn.classList.remove('loading'); btn.textContent = 'Crear cuenta';
+        const users = JSON.parse(localStorage.getItem('ks_users') || '[]');
+        if (users.find(function(u){ return u.email === email; })) {
+          showMsg('register-msg','error','Ya existe una cuenta con ese correo.'); return;
+        }
+        users.push({ name: name, email: email, pass: pass });
+        localStorage.setItem('ks_users', JSON.stringify(users));
+        localStorage.setItem('ks_user', JSON.stringify({ name: name, email: email }));
+        showMsg('register-msg','success','Cuenta creada! Bienvenido, ' + name.split(' ')[0] + '!');
+        setTimeout(function(){ closeAuth(); updateNavBtn(); showToast('Ya eres parte de Karasu Sports!'); }, 1200);
+      }, 1400);
+    }
+
+    function handleLogout() {
+      const menu = document.getElementById('user-menu'); if(menu) menu.remove();
+      document.removeEventListener('click', closeMenuOutside);
+      localStorage.removeItem('ks_user');
+      updateNavBtn();
+      showToast('Sesion cerrada. Hasta pronto!');
+    }
+
+    document.addEventListener('DOMContentLoaded', updateNavBtn);
+  </script>
+  <script src="carrito.js"></script>
+</body>
+</html>
